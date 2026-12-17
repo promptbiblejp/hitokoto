@@ -1,0 +1,504 @@
+:root {
+  --paper: #f7f3ea;
+  --card: #fffdf8;
+  --ink: #1d2433;
+  --soft: #5b6475;
+  --line: #e2dccd;
+  --indigo: #24406e;
+  --indigo-dark: #1a3157;
+  --red: #b23a2b;
+  --green: #2f6b4a;
+  --gold: #8a6a1c;
+  --radius: 14px;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-jp: "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+a { color: var(--indigo); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px clamp(16px, 4vw, 40px);
+  background: rgba(247, 243, 234, 0.94);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font-jp);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+
+.top nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.top nav a:hover { text-decoration: underline; }
+
+.top nav .nav-ask {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: #fff;
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px) 48px;
+}
+
+.hero { padding: 48px 0 28px; }
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--red);
+  font-family: var(--font-jp);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.eyebrow span { font-family: var(--font); font-style: italic; }
+
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(1.9rem, 5vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 44rem;
+  margin: 0 0 20px;
+  color: var(--soft);
+  font-size: 1.1rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.facts p {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--indigo);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.panel {
+  margin: 0 0 22px;
+  padding: 22px clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.panel h2 { margin: 0 0 12px; font-size: 1.4rem; }
+.panel h3 { margin: 20px 0 8px; font-size: 1rem; }
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}
+
+.panel-head h2 { margin: 0; }
+
+.search { display: flex; align-items: center; gap: 8px; }
+.search label { color: var(--soft); font-size: 0.9rem; }
+
+main input[type="search"],
+main input[type="text"],
+main select {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #c9c2b0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+main input:focus-visible,
+main select:focus-visible,
+main button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #7aa2e3;
+  outline-offset: 2px;
+}
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tab {
+  padding: 7px 14px;
+  border: 1px solid #c9c2b0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  border-color: var(--indigo);
+  background: var(--indigo);
+  color: #fff;
+}
+
+.about { margin: 12px 0; color: var(--soft); }
+
+.message { min-height: 0; margin: 6px 0; color: var(--red); font-weight: 600; }
+.message:empty { display: none; }
+
+.phrase-list,
+.deck-list { margin: 0; padding: 0; list-style: none; }
+
+.phrase-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.phrase {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.phrase p,
+.quiz-result p { margin: 0; }
+
+.jp {
+  font-family: var(--font-jp);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.reading { font-family: var(--font-jp); color: var(--soft); font-size: 0.9rem; }
+.romaji { color: var(--indigo); font-weight: 600; }
+.meaning { margin-top: 6px !important; font-weight: 600; }
+.note { margin-top: 6px !important; color: var(--soft); font-size: 0.9rem; }
+
+.primary,
+.ghost,
+.danger {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary { background: var(--indigo); color: #fff; }
+.primary:hover { background: var(--indigo-dark); }
+.ghost { border-color: #c9c2b0; background: #fff; color: var(--ink); }
+.ghost:hover { background: #f1ece0; }
+.danger { border-color: var(--red); background: #fff; color: var(--red); }
+.danger:hover { background: var(--red); color: #fff; }
+.small { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
+.phrase button { align-self: flex-start; }
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+
+.two .panel { margin: 0 0 22px; }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.row.end { justify-content: flex-end; }
+.row input[type="text"] { flex: 1 1 200px; }
+
+.quiz-card {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px dashed #c9c2b0;
+  border-radius: 12px;
+  background: #fbf8f0;
+}
+
+.quiz-question { margin: 0 0 12px; font-size: 1.1rem; font-weight: 600; }
+
+.quiz-result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--soft);
+  background: #fff;
+}
+
+.quiz-result.correct { border-left-color: var(--green); }
+.quiz-result.close { border-left-color: var(--gold); }
+.quiz-result.wrong { border-left-color: var(--red); }
+.quiz-result .verdict { font-weight: 700; margin-bottom: 4px; }
+.quiz-result.correct .verdict { color: var(--green); }
+.quiz-result.close .verdict { color: var(--gold); }
+.quiz-result.wrong .verdict { color: var(--red); }
+.quiz-result .yours { color: var(--soft); margin-bottom: 10px; }
+.tally { color: var(--soft); font-size: 0.88rem; }
+.quiz-result .tally { margin-top: 8px; }
+
+.deck-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.deck-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.deck-text .jp { font-size: 1.05rem; }
+.deck-text .meaning { margin: 0 !important; font-weight: 400; color: var(--soft); font-size: 0.9rem; }
+
+.progress {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0 0 16px;
+}
+
+.progress dt { color: var(--soft); }
+.progress dd { margin: 0; font-weight: 600; }
+
+.open-web code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #efe9db;
+  overflow-wrap: anywhere;
+}
+
+.foot {
+  padding: 24px clamp(16px, 4vw, 40px) 40px;
+  color: var(--soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.page-dialog {
+  max-width: 440px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.page-dialog::backdrop { background: rgba(29, 36, 51, 0.45); }
+.page-dialog h2 { margin: 0 0 10px; font-size: 1.2rem; }
+
+@media (max-width: 560px) {
+  .top nav a:not(.nav-ask) { display: none; }
+  .hero { padding-top: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+.assistant { margin-top: 48px; }
+
+/* The runtime reads these variables for its chat, settings and agent panels.
+   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
+   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
+   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
+   --ns-accent also underlines the chat header. */
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1f2328;
+  --ns-primary: #24406e;
+  --ns-accent: #b23a2b;
+  --ns-border: #d0d7de;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f6f8fa;
+  --ns-muted: #59636e;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
+   --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+/* Site label rules add margins and bold text, and the inputs inside the labels inherit
+   the weight. */
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
+#agent-app .ns-w-label { font-family: inherit; }
+/* Site label rules add margins to chat form fields and make their options bold. */
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+/* The runtime sizes radio and multi-choice options but not the checkbox label. */
+#agent-app .ns-w-toggle { font-size: 13px; }
+/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
+#agent-app button { margin: 0; }
+/* Chat choices are buttons with a light background. A site's button color can hide their
+   titles. */
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+/* A site's button:hover background also reaches the runtime's plain buttons, behind
+   their dark text. Keep the runtime's own backgrounds. */
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+/* The runtime's message rule hides the partner consent card's own background, and its
+   Decline label then has too little contrast. */
+#agent-app .ns-consent { background: #fffbeb; }
+/* While a consent card waits, the status line above it already says "Contacting", though
+   nothing has been sent. Hide it until the visitor answers. */
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
+   let the consent card's buttons shrink and split their labels. */
+#agent-app .ns-msg { overflow-wrap: break-word; }
+/* On a phone the consent card is too narrow for its three buttons in one row, and
+   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
+   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
+   wrapped buttons lined up on the left. */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+/* site.js's dialog: the details in two columns, and a plain decline button, so the two
+   choices do not look the same. */
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  /* On a phone, each detail goes under its label, so an email is not split. */
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
+
+/* Hitokoto: anchors clear the sticky header, and the confirmation dialog's buttons
+   match the page's own. */
+section[id] { scroll-margin-top: 76px; }
+
+dialog.assistant-review button {
+  min-height: 40px;
+  margin: 14px 8px 0 0;
+  padding: 8px 16px;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--red);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+dialog.assistant-review button:hover { background: var(--red); color: #fff; }
+
+dialog.assistant-review button.assistant-decline {
+  border-color: var(--indigo);
+  background: var(--indigo);
+  color: #fff;
+}
+
+dialog.assistant-review button.assistant-decline:hover { background: var(--indigo-dark); }
+
+/* The page's own check on a tutor reply: Japanese that is not in the catalog. */
+#agent-app .hk-unchecked {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid #b23a2b;
+  background: #fbeeeb;
+  color: #7a2318;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}

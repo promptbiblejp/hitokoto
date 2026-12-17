@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hitokoto · Japanese phrases for the moment you need them</title>
+  <meta name="description" content="48 everyday Japanese phrases for travelers, sorted by situation, with a study deck and a quiz that grades your answer. An open agentic website: its assistant runs in your browser, and other sites' assistants can ask it for the right phrase.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Hitokoto home">
+      <span class="brand-mark" aria-hidden="true">一言</span>
+      <span class="brand-name">Hitokoto</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#phrases">Phrases</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#deck">My deck</a>
+      <a href="#assistant" class="nav-ask">Ask the tutor</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">一言 <span>hitokoto</span> · “one word”</p>
+      <h1>The Japanese you need,<br>the moment you need it.</h1>
+      <p class="lead">48 phrases for real situations in Japan: ordering, trains, shops, hotels and emergencies. Read them, save them, and quiz yourself until they stick.</p>
+      <div id="page-facts" class="facts">
+        <p id="fact-grading">The quiz shows a meaning and you type the Japanese, in romaji or hiragana. The site grades it: other common romaji spellings are accepted, and an answer that only misses a long vowel counts as correct with a reminder.</p>
+        <p id="fact-storage">Your deck and your answers are saved in this browser only. There are no accounts and no server. If you use the tutor, your messages and the page data it reads go to the AI provider you choose.</p>
+        <p id="fact-scope">Phrases are polite standard Japanese (Tokyo). Romaji is Hepburn with long vowels written out, such as ou and uu. There is no audio.</p>
+      </div>
+    </section>
+
+    <section id="phrases" class="panel" aria-labelledby="phrases-heading">
+      <div class="panel-head">
+        <h2 id="phrases-heading">Phrases</h2>
+        <form id="search-form" class="search" role="search">
+          <label for="search-input">Search</label>
+          <input id="search-input" type="search" maxlength="60" placeholder="bill, platform, sumimasen…" autocomplete="off">
+        </form>
+      </div>
+      <div id="situation-tabs" class="tabs" role="group" aria-label="Situations"></div>
+      <p id="situation-about" class="about"></p>
+      <p id="search-message" class="message" role="status"></p>
+      <ul id="phrase-list" class="phrase-list"></ul>
+    </section>
+
+    <div class="two">
+      <section id="quiz" class="panel" aria-labelledby="quiz-heading">
+        <h2 id="quiz-heading">Quiz</h2>
+        <form id="quiz-start" class="row">
+          <label for="quiz-from">Quiz me on</label>
+          <select id="quiz-from"></select>
+          <button type="submit" class="primary">Next card</button>
+        </form>
+        <p id="quiz-message" class="message" role="status"></p>
+        <div id="quiz-card" class="quiz-card" hidden>
+          <p id="quiz-question" class="quiz-question"></p>
+          <form id="quiz-answer-form" class="row">
+            <label for="quiz-answer" class="visually-hidden">Your answer</label>
+            <input id="quiz-answer" type="text" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="romaji or hiragana">
+            <button type="submit" class="primary">Check</button>
+          </form>
+        </div>
+        <div id="quiz-result" class="quiz-result" hidden></div>
+      </section>
+
+      <section id="deck" class="panel" aria-labelledby="deck-heading">
+        <h2 id="deck-heading">My deck</h2>
+        <p id="deck-empty" class="about">Your deck is empty. Press “Save” on any phrase to study it later.</p>
+        <ul id="deck-list" class="deck-list"></ul>
+        <h3>Progress</h3>
+        <dl id="progress" class="progress"></dl>
+        <p id="reset-message" class="message" role="status"></p>
+        <button type="button" id="reset-button" class="danger">Erase my deck and progress…</button>
+      </section>
+    </div>
+
+    <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Hitokoto tutor</h2>
+      <p>Tell the tutor where you are and what you want to say. It finds the phrase on this page, saves it to your deck, and quizzes you on it.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section class="panel open-web" aria-labelledby="open-heading">
+      <h2 id="open-heading">For other agentic websites</h2>
+      <p>Hitokoto is an <a id="link-spec" href="https://worldwideagenticweb.org/">open agentic website</a>. A travel, food or lodging site's assistant can ask Hitokoto's network for the right phrase for its visitor's situation, after that visitor agrees.</p>
+      <p>Network URL: <code id="network-url"></code></p>
+      <p>Source and license: <a id="link-source" href="https://github.com/promptbiblejp/hitokoto">github.com/promptbiblejp/hitokoto</a> (Apache-2.0).</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Hitokoto · built for the Open Agentic Web Challenge. Every phrase and note the tutor gives comes from this page.</p>
+  </footer>
+
+  <dialog id="reset-dialog" class="page-dialog" aria-labelledby="reset-dialog-title">
+    <h2 id="reset-dialog-title">Erase your deck and progress?</h2>
+    <p id="reset-dialog-details"></p>
+    <p>This cannot be undone.</p>
+    <div class="row end">
+      <button type="button" id="reset-keep" class="primary">Keep everything</button>
+      <button type="button" id="reset-confirm" class="danger">Erase it</button>
+    </div>
+  </dialog>
+</body>
+</html>

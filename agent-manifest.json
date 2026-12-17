@@ -1,0 +1,86 @@
+{
+  "brand": "Hitokoto Tutor",
+  "networks": [
+    {
+      "name": "hitokoto",
+      "front_man": "hitokoto_tutor",
+      "hocon": "./hitokoto.network.json",
+      "description": "Ask for the Japanese phrase you need, save it to your deck, and get quizzed on it.",
+      "tags": [
+        "agentified-website",
+        "japanese",
+        "language-learning",
+        "travel"
+      ],
+      "sample_queries": [
+        "I'm at a restaurant in Kyoto. How do I ask for the bill?",
+        "What can I say when I'm lost and need help?",
+        "Save the phrase for 'thank you' to my deck.",
+        "Quiz me on train phrases.",
+        "Erase my deck and progress and start over.",
+        "Can you play the audio for 'sumimasen'?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other sites may call this network."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hitokoto",
+    "front_man": "hitokoto_tutor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#24406e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hitokoto",
+        "front_man": "hitokoto_tutor",
+        "aliases": [
+          "hitokoto",
+          "hitokoto_tutor"
+        ],
+        "url": "hitokoto"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_study_state",
+      "find_phrases",
+      "save_phrase",
+      "unsave_phrase",
+      "start_quiz",
+      "check_answer",
+      "erase_study_record"
+    ]
+  }
+}
