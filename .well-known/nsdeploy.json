@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hitokoto",
+      "front_man": "hitokoto_tutor",
+      "aliases": [
+        "hitokoto",
+        "hitokoto_tutor"
+      ],
+      "url": "hitokoto"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
