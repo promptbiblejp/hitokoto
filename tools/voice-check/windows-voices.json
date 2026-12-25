@@ -1,0 +1,1403 @@
+{
+ "about": "How the Japanese voices on one Windows PC read each phrase. reference is katakana made from the romaji, say is the text the page hands to the voice, and written is the phrase as shown when say differs from it. A reading is the sounds the voice reported, without its marks for pauses and pitch. Made by tools/voice-check/check.mjs.",
+ "measured": "2026-12-25",
+ "system": "Windows 10.0.26200",
+ "voices": [
+  {
+   "name": "Microsoft Ayumi - Japanese (Japan)",
+   "source": "browser"
+  },
+  {
+   "name": "Microsoft Haruka - Japanese (Japan)",
+   "source": "browser"
+  },
+  {
+   "name": "Microsoft Ichiro - Japanese (Japan)",
+   "source": "browser"
+  },
+  {
+   "name": "Microsoft Sayaka - Japanese (Japan)",
+   "source": "browser"
+  },
+  {
+   "name": "Microsoft Haruka Desktop - Japanese",
+   "source": "desktop"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "ohayou",
+   "romaji": "ohayou gozaimasu",
+   "reference": "オハヨウ ゴザイマス",
+   "say": "おはようございます",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオハョウゴザィマス",
+     "say": "ッオハョウゴザィマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオハョウゴザィマス",
+     "say": "ッオハョウゴザィマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオハョウゴザィマス",
+     "say": "ッオハョウゴザィマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオハョウゴザィマス",
+     "say": "ッオハョウゴザィマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオハョウゴザィマス",
+     "say": "ッオハョウゴザィマス"
+    }
+   }
+  },
+  {
+   "id": "konnichiwa",
+   "romaji": "konnichiwa",
+   "reference": "コンニチワ",
+   "say": "こんにちは",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "コンンニチワ",
+     "say": "コンンニチワ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "コンンニチワ",
+     "say": "コンンニチワ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "コンンニチワ",
+     "say": "コンンニチワ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "コンンニチワ",
+     "say": "コンンニチワ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "コンンニチワ",
+     "say": "コンンニチワ"
+    }
+   }
+  },
+  {
+   "id": "konbanwa",
+   "romaji": "konbanwa",
+   "reference": "コンバンワ",
+   "say": "こんばんは",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "コンンバンンワ",
+     "say": "コンンバンンワ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "コンンバンンワ",
+     "say": "コンンバンンワ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "コンンバンンワ",
+     "say": "コンンバンンワ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "コンンバンンワ",
+     "say": "コンンバンンワ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "コンンバンンワ",
+     "say": "コンンバンンワ"
+    }
+   }
+  },
+  {
+   "id": "arigatou",
+   "romaji": "arigatou gozaimasu",
+   "reference": "アリガトウ ゴザイマス",
+   "say": "ありがとうございます",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッアリガトウゴザィマス",
+     "say": "ッアリガトウゴザィマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッアリガトウゴザィマス",
+     "say": "ッアリガトウゴザィマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッアリガトウゴザィマス",
+     "say": "ッアリガトウゴザィマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッアリガトウゴザィマス",
+     "say": "ッアリガトウゴザィマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッアリガトウゴザィマス",
+     "say": "ッアリガトウゴザィマス"
+    }
+   }
+  },
+  {
+   "id": "sumimasen",
+   "romaji": "sumimasen",
+   "reference": "スミマセン",
+   "say": "すみません",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "スミマセンン",
+     "say": "スミマセンン"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "スミマセンン",
+     "say": "スミマセンン"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "スミマセンン",
+     "say": "スミマセンン"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "スミマセンン",
+     "say": "スミマセンン"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "スミマセンン",
+     "say": "スミマセンン"
+    }
+   }
+  },
+  {
+   "id": "onegaishimasu",
+   "romaji": "onegaishimasu",
+   "reference": "オネガイシマス",
+   "say": "お願いします",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオネガィシマス",
+     "say": "ッオネガィシマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオネガィシマス",
+     "say": "ッオネガィシマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオネガィシマス",
+     "say": "ッオネガィシマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオネガィシマス",
+     "say": "ッオネガィシマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオネガィシマス",
+     "say": "ッオネガィシマス"
+    }
+   }
+  },
+  {
+   "id": "hajimemashite",
+   "romaji": "hajimemashite",
+   "reference": "ハジメマシテ",
+   "say": "はじめまして",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ハ?イメマシテ",
+     "say": "ハ?イメマシテ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ハ?イメマシテ",
+     "say": "ハ?イメマシテ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ハ?イメマシテ",
+     "say": "ハ?イメマシテ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ハ?イメマシテ",
+     "say": "ハ?イメマシテ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ハ?イメマシテ",
+     "say": "ハ?イメマシテ"
+    }
+   }
+  },
+  {
+   "id": "wakarimasen",
+   "romaji": "wakarimasen",
+   "reference": "ワカリマセン",
+   "say": "わかりません",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ワカリマセンン",
+     "say": "ワカリマセンン"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ワカリマセンン",
+     "say": "ワカリマセンン"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ワカリマセンン",
+     "say": "ワカリマセンン"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ワカリマセンン",
+     "say": "ワカリマセンン"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ワカリマセンン",
+     "say": "ワカリマセンン"
+    }
+   }
+  },
+  {
+   "id": "futari",
+   "romaji": "futari desu",
+   "reference": "フタリ デス",
+   "say": "二人です",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "フタリデス",
+     "say": "フタリデス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "フタリデス",
+     "say": "フタリデス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "フタリデス",
+     "say": "フタリデス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "フタリデス",
+     "say": "フタリデス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "フタリデス",
+     "say": "フタリデス"
+    }
+   }
+  },
+  {
+   "id": "menyuu",
+   "romaji": "menyuu o kudasai",
+   "reference": "メニュウ オ クダサイ",
+   "say": "メニューをください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "メニウウッオクダサィ",
+     "say": "メニウウッオクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "メニウウッオクダサィ",
+     "say": "メニウウッオクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "メニウウッオクダサィ",
+     "say": "メニウウッオクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "メニウウッオクダサィ",
+     "say": "メニウウッオクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "メニウウッオクダサィ",
+     "say": "メニウウッオクダサィ"
+    }
+   }
+  },
+  {
+   "id": "korewo",
+   "romaji": "kore o kudasai",
+   "reference": "コレ オ クダサイ",
+   "say": "これをください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "コレッオクダサィ",
+     "say": "コレッオクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "コレッオクダサィ",
+     "say": "コレッオクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "コレッオクダサィ",
+     "say": "コレッオクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "コレッオクダサィ",
+     "say": "コレッオクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "コレッオクダサィ",
+     "say": "コレッオクダサィ"
+    }
+   }
+  },
+  {
+   "id": "osusume",
+   "romaji": "osusume wa nan desu ka",
+   "reference": "オススメ ワ ナン デス カ",
+   "say": "おすすめは何ですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオススメワナンンデスカ",
+     "say": "ッオススメワナンンデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオススメワナンンデスカ",
+     "say": "ッオススメワナンンデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオススメワナンンデスカ",
+     "say": "ッオススメワナンンデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオススメワナンンデスカ",
+     "say": "ッオススメワナンンデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオススメワナンンデスカ",
+     "say": "ッオススメワナンンデスカ"
+    }
+   }
+  },
+  {
+   "id": "omizu",
+   "romaji": "omizu o kudasai",
+   "reference": "オミズ オ クダサイ",
+   "say": "お水をください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオミズッオクダサィ",
+     "say": "ッオミズッオクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオミズッオクダサィ",
+     "say": "ッオミズッオクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオミズッオクダサィ",
+     "say": "ッオミズッオクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオミズッオクダサィ",
+     "say": "ッオミズッオクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオミズッオクダサィ",
+     "say": "ッオミズッオクダサィ"
+    }
+   }
+  },
+  {
+   "id": "arerugii",
+   "romaji": "arerugii ga arimasu",
+   "reference": "アレルギイ ガ アリマス",
+   "say": "アレルギーがあります",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッアレルギィガッアリマス",
+     "say": "ッアレルギィガッアリマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッアレルギィガッアリマス",
+     "say": "ッアレルギィガッアリマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッアレルギィガッアリマス",
+     "say": "ッアレルギィガッアリマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッアレルギィガッアリマス",
+     "say": "ッアレルギィガッアリマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッアレルギィガッアリマス",
+     "say": "ッアレルギィガッアリマス"
+    }
+   }
+  },
+  {
+   "id": "okaikei",
+   "romaji": "okaikei o onegaishimasu",
+   "reference": "オカイケイ オ オネガイシマス",
+   "say": "お会計をお願いします",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオカィケィッオッオネガィシマス",
+     "say": "ッオカィケィッオッオネガィシマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオカィケィッオッオネガィシマス",
+     "say": "ッオカィケィッオッオネガィシマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオカィケィッオッオネガィシマス",
+     "say": "ッオカィケィッオッオネガィシマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオカィケィッオッオネガィシマス",
+     "say": "ッオカィケィッオッオネガィシマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオカィケィッオッオネガィシマス",
+     "say": "ッオカィケィッオッオネガィシマス"
+    }
+   }
+  },
+  {
+   "id": "gochisousama",
+   "romaji": "gochisousama deshita",
+   "reference": "ゴチソウサマ デシタ",
+   "say": "ごちそうさまでした",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ゴチソウサマデシタ",
+     "say": "ゴチソウサマデシタ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ゴチソウサマデシタ",
+     "say": "ゴチソウサマデシタ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ゴチソウサマデシタ",
+     "say": "ゴチソウサマデシタ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ゴチソウサマデシタ",
+     "say": "ゴチソウサマデシタ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ゴチソウサマデシタ",
+     "say": "ゴチソウサマデシタ"
+    }
+   }
+  },
+  {
+   "id": "ekidoko",
+   "romaji": "eki wa doko desu ka",
+   "reference": "エキ ワ ドコ デス カ",
+   "say": "駅はどこですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッエキワドコデスカ",
+     "say": "ッエキワドコデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッエキワドコデスカ",
+     "say": "ッエキワドコデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッエキワドコデスカ",
+     "say": "ッエキワドコデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッエキワドコデスカ",
+     "say": "ッエキワドコデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッエキワドコデスカ",
+     "say": "ッエキワドコデスカ"
+    }
+   }
+  },
+  {
+   "id": "kippu",
+   "romaji": "kippu o ichimai kudasai",
+   "reference": "キップ オ イチマイ クダサイ",
+   "say": "切符を一枚ください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "キップッオィチマィクダサィ",
+     "say": "キップッオィチマィクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "キップッオィチマィクダサィ",
+     "say": "キップッオィチマィクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "キップッオィチマィクダサィ",
+     "say": "キップッオィチマィクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "キップッオィチマィクダサィ",
+     "say": "キップッオィチマィクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "キップッオィチマィクダサィ",
+     "say": "キップッオィチマィクダサィ"
+    }
+   }
+  },
+  {
+   "id": "ikimasuka",
+   "romaji": "kono densha wa toukyou ni ikimasu ka",
+   "reference": "コノ デンシャ ワ トウキョウ ニ イキマス カ",
+   "say": "この電車は東京に行きますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "コノデンン?ャワトウキオウニィキマスカ",
+     "say": "コノデンン?ャワトウキオウニィキマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "コノデンン?ャワトウキオウニィキマスカ",
+     "say": "コノデンン?ャワトウキオウニィキマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "コノデンン?ャワトウキオウニィキマスカ",
+     "say": "コノデンン?ャワトウキオウニィキマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "コノデンン?ャワトウキオウニィキマスカ",
+     "say": "コノデンン?ャワトウキオウニィキマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "コノデンン?ャワトウキオウニィキマスカ",
+     "say": "コノデンン?ャワトウキオウニィキマスカ"
+    }
+   }
+  },
+  {
+   "id": "nanbansen",
+   "romaji": "nanbansen desu ka",
+   "reference": "ナンバンセン デス カ",
+   "say": "なん番線ですか",
+   "written": "何番線ですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ナンンバンンセンンデスカ",
+     "say": "ナンンバンンセンンデスカ",
+     "written": "ナニバンンセンンデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ナンンバンンセンンデスカ",
+     "say": "ナンンバンンセンンデスカ",
+     "written": "ナニバンンセンンデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ナンンバンンセンンデスカ",
+     "say": "ナンンバンンセンンデスカ",
+     "written": "ナニバンンセンンデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ナンンバンンセンンデスカ",
+     "say": "ナンンバンンセンンデスカ",
+     "written": "ナニバンンセンンデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ナンンバンンセンンデスカ",
+     "say": "ナンンバンンセンンデスカ",
+     "written": "ナニバンンセンンデスカ"
+    }
+   }
+  },
+  {
+   "id": "norikae",
+   "romaji": "norikae wa arimasu ka",
+   "reference": "ノリカエ ワ アリマス カ",
+   "say": "乗り換えはありますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ノリカッエワッアリマスカ",
+     "say": "ノリカッエワッアリマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ノリカッエワッアリマスカ",
+     "say": "ノリカッエワッアリマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ノリカッエワッアリマスカ",
+     "say": "ノリカッエワッアリマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ノリカッエワッアリマスカ",
+     "say": "ノリカッエワッアリマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ノリカッエワッアリマスカ",
+     "say": "ノリカッエワッアリマスカ"
+    }
+   }
+  },
+  {
+   "id": "tsugi",
+   "romaji": "tsugi no eki wa doko desu ka",
+   "reference": "ツギ ノ エキ ワ ドコ デス カ",
+   "say": "次の駅はどこですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ツギノッエキワドコデスカ",
+     "say": "ツギノッエキワドコデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ツギノッエキワドコデスカ",
+     "say": "ツギノッエキワドコデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ツギノッエキワドコデスカ",
+     "say": "ツギノッエキワドコデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ツギノッエキワドコデスカ",
+     "say": "ツギノッエキワドコデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ツギノッエキワドコデスカ",
+     "say": "ツギノッエキワドコデスカ"
+    }
+   }
+  },
+  {
+   "id": "orimasu",
+   "romaji": "orimasu",
+   "reference": "オリマス",
+   "say": "おります",
+   "written": "降ります",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオリマス",
+     "say": "ッオリマス",
+     "written": "ッオリマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオリマス",
+     "say": "ッオリマス",
+     "written": "ッオリマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオリマス",
+     "say": "ッオリマス",
+     "written": "ッオリマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオリマス",
+     "say": "ッオリマス",
+     "written": "ッオリマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオリマス",
+     "say": "ッオリマス",
+     "written": "ッオリマス"
+    }
+   }
+  },
+  {
+   "id": "takushii",
+   "romaji": "koko made onegaishimasu",
+   "reference": "ココ マデ オネガイシマス",
+   "say": "ここまでお願いします",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ココマデッオネガィシマス",
+     "say": "ココマデッオネガィシマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ココマデッオネガィシマス",
+     "say": "ココマデッオネガィシマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ココマデッオネガィシマス",
+     "say": "ココマデッオネガィシマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ココマデッオネガィシマス",
+     "say": "ココマデッオネガィシマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ココマデッオネガィシマス",
+     "say": "ココマデッオネガィシマス"
+    }
+   }
+  },
+  {
+   "id": "ikura",
+   "romaji": "ikura desu ka",
+   "reference": "イクラ デス カ",
+   "say": "いくらですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ィクラデスカ",
+     "say": "ィクラデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ィクラデスカ",
+     "say": "ィクラデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ィクラデスカ",
+     "say": "ィクラデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ィクラデスカ",
+     "say": "ィクラデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ィクラデスカ",
+     "say": "ィクラデスカ"
+    }
+   }
+  },
+  {
+   "id": "miteiru",
+   "romaji": "mite iru dake desu",
+   "reference": "ミテ イル ダケ デス",
+   "say": "見ているだけです",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ミティルダケデス",
+     "say": "ミティルダケデス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ミティルダケデス",
+     "say": "ミティルダケデス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ミティルダケデス",
+     "say": "ミティルダケデス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ミティルダケデス",
+     "say": "ミティルダケデス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ミティルダケデス",
+     "say": "ミティルダケデス"
+    }
+   }
+  },
+  {
+   "id": "shichaku",
+   "romaji": "shichaku shite mo ii desu ka",
+   "reference": "シチャク シテ モ イイ デス カ",
+   "say": "試着してもいいですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "シチャクシテモィィデスカ",
+     "say": "シチャクシテモィィデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "シチャクシテモィィデスカ",
+     "say": "シチャクシテモィィデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "シチャクシテモィィデスカ",
+     "say": "シチャクシテモィィデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "シチャクシテモィィデスカ",
+     "say": "シチャクシテモィィデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "シチャクシテモィィデスカ",
+     "say": "シチャクシテモィィデスカ"
+    }
+   }
+  },
+  {
+   "id": "ookii",
+   "romaji": "motto ookii no wa arimasu ka",
+   "reference": "モット オオキイ ノ ワ アリマス カ",
+   "say": "もっと大きいのはありますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "モットッオッオキィノワッアリマスカ",
+     "say": "モットッオッオキィノワッアリマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "モットッオッオキィノワッアリマスカ",
+     "say": "モットッオッオキィノワッアリマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "モットッオッオキィノワッアリマスカ",
+     "say": "モットッオッオキィノワッアリマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "モットッオッオキィノワッアリマスカ",
+     "say": "モットッオッオキィノワッアリマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "モットッオッオキィノワッアリマスカ",
+     "say": "モットッオッオキィノワッアリマスカ"
+    }
+   }
+  },
+  {
+   "id": "kaado",
+   "romaji": "kaado wa tsukaemasu ka",
+   "reference": "カアド ワ ツカエマス カ",
+   "say": "カードは使えますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "カッアドワツカッエマスカ",
+     "say": "カッアドワツカッエマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "カッアドワツカッエマスカ",
+     "say": "カッアドワツカッエマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "カッアドワツカッエマスカ",
+     "say": "カッアドワツカッエマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "カッアドワツカッエマスカ",
+     "say": "カッアドワツカッエマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "カッアドワツカッエマスカ",
+     "say": "カッアドワツカッエマスカ"
+    }
+   }
+  },
+  {
+   "id": "fukuro",
+   "romaji": "fukuro wa irimasen",
+   "reference": "フクロ ワ イリマセン",
+   "say": "袋は要りません",
+   "written": "袋はいりません",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "フクロワィリマセンン",
+     "say": "フクロワィリマセンン",
+     "written": "フクロハィリマセンン"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "フクロワィリマセンン",
+     "say": "フクロワィリマセンン",
+     "written": "フクロハィリマセンン"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "フクロワィリマセンン",
+     "say": "フクロワィリマセンン",
+     "written": "フクロハィリマセンン"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "フクロワィリマセンン",
+     "say": "フクロワィリマセンン",
+     "written": "フクロハィリマセンン"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "フクロワィリマセンン",
+     "say": "フクロワィリマセンン",
+     "written": "フクロハィリマセンン"
+    }
+   }
+  },
+  {
+   "id": "menzei",
+   "romaji": "menzei dekimasu ka",
+   "reference": "メンゼイ デキマス カ",
+   "say": "免税できますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "メンンゼィデキマスカ",
+     "say": "メンンゼィデキマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "メンンゼィデキマスカ",
+     "say": "メンンゼィデキマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "メンンゼィデキマスカ",
+     "say": "メンンゼィデキマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "メンンゼィデキマスカ",
+     "say": "メンンゼィデキマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "メンンゼィデキマスカ",
+     "say": "メンンゼィデキマスカ"
+    }
+   }
+  },
+  {
+   "id": "betsubetsu",
+   "romaji": "betsubetsu ni tsutsunde kudasai",
+   "reference": "ベツベツ ニ ツツンデ クダサイ",
+   "say": "別々につつんでください",
+   "written": "別々に包んでください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ベツベツニツツンンデクダサィ",
+     "say": "ベツベツニツツンンデクダサィ",
+     "written": "ベツベツニクルンンデクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ベツベツニツツンンデクダサィ",
+     "say": "ベツベツニツツンンデクダサィ",
+     "written": "ベツベツニクルンンデクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ベツベツニツツンンデクダサィ",
+     "say": "ベツベツニツツンンデクダサィ",
+     "written": "ベツベツニクルンンデクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ベツベツニツツンンデクダサィ",
+     "say": "ベツベツニツツンンデクダサィ",
+     "written": "ベツベツニクルンンデクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ベツベツニツツンンデクダサィ",
+     "say": "ベツベツニツツンンデクダサィ",
+     "written": "ベツベツニクルンンデクダサィ"
+    }
+   }
+  },
+  {
+   "id": "chekkuin",
+   "romaji": "chekkuin o onegaishimasu",
+   "reference": "チェックイン オ オネガイシマス",
+   "say": "チェックインをお願いします",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "??ジジエックィンンッオッオネガィシマス",
+     "say": "??ジジエックィンンッオッオネガィシマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "??ジジエックィンンッオッオネガィシマス",
+     "say": "??ジジエックィンンッオッオネガィシマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "??ジジエックィンンッオッオネガィシマス",
+     "say": "??ジジエックィンンッオッオネガィシマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "??ジジエックィンンッオッオネガィシマス",
+     "say": "??ジジエックィンンッオッオネガィシマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "??ジジエックィンンッオッオネガィシマス",
+     "say": "??ジジエックィンンッオッオネガィシマス"
+    }
+   }
+  },
+  {
+   "id": "yoyaku",
+   "romaji": "yoyaku shite imasu",
+   "reference": "ヨヤク シテ イマス",
+   "say": "予約しています",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ョャクシティマス",
+     "say": "ョャクシティマス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ョャクシティマス",
+     "say": "ョャクシティマス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ョャクシティマス",
+     "say": "ョャクシティマス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ョャクシティマス",
+     "say": "ョャクシティマス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ョャクシティマス",
+     "say": "ョャクシティマス"
+    }
+   }
+  },
+  {
+   "id": "nimotsu",
+   "romaji": "nimotsu o azukatte moraemasu ka",
+   "reference": "ニモツ オ アズカッテ モラエマス カ",
+   "say": "荷物を預かってもらえますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ニモツッオッアズカッテモラッエマスカ",
+     "say": "ニモツッオッアズカッテモラッエマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ニモツッオッアズカッテモラッエマスカ",
+     "say": "ニモツッオッアズカッテモラッエマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ニモツッオッアズカッテモラッエマスカ",
+     "say": "ニモツッオッアズカッテモラッエマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ニモツッオッアズカッテモラッエマスカ",
+     "say": "ニモツッオッアズカッテモラッエマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ニモツッオッアズカッテモラッエマスカ",
+     "say": "ニモツッオッアズカッテモラッエマスカ"
+    }
+   }
+  },
+  {
+   "id": "choushoku",
+   "romaji": "choushoku wa nanji desu ka",
+   "reference": "チョウショク ワ ナンジ デス カ",
+   "say": "朝食は何時ですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "?ョウショクワナンン?イデスカ",
+     "say": "?ョウショクワナンン?イデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "?ョウショクワナンン?イデスカ",
+     "say": "?ョウショクワナンン?イデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "?ョウショクワナンン?イデスカ",
+     "say": "?ョウショクワナンン?イデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "?ョウショクワナンン?イデスカ",
+     "say": "?ョウショクワナンン?イデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "?ョウショクワナンン?イデスカ",
+     "say": "?ョウショクワナンン?イデスカ"
+    }
+   }
+  },
+  {
+   "id": "ofuro",
+   "romaji": "ofuro wa doko desu ka",
+   "reference": "オフロ ワ ドコ デス カ",
+   "say": "お風呂はどこですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッオフロワドコデスカ",
+     "say": "ッオフロワドコデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッオフロワドコデスカ",
+     "say": "ッオフロワドコデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッオフロワドコデスカ",
+     "say": "ッオフロワドコデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッオフロワドコデスカ",
+     "say": "ッオフロワドコデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッオフロワドコデスカ",
+     "say": "ッオフロワドコデスカ"
+    }
+   }
+  },
+  {
+   "id": "waifai",
+   "romaji": "waifai no pasuwaado wa nan desu ka",
+   "reference": "ワイファイ ノ パスワアド ワ ナン デス カ",
+   "say": "ワイファイのパスワードは何ですか",
+   "written": "Wi-Fiのパスワードは何ですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ワィ??アィノパスワッアドワナンンデスカ",
+     "say": "ワィ??アィノパスワッアドワナンンデスカ",
+     "written": "ワィ??アィノパスワッアドワナンンデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ワィ??アィノパスワッアドワナンンデスカ",
+     "say": "ワィ??アィノパスワッアドワナンンデスカ",
+     "written": "ワィ??アィノパスワッアドワナンンデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ワィ??アィノパスワッアドワナンンデスカ",
+     "say": "ワィ??アィノパスワッアドワナンンデスカ",
+     "written": "ワィ??アィノパスワッアドワナンンデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ワィ??アィノパスワッアドワナンンデスカ",
+     "say": "ワィ??アィノパスワッアドワナンンデスカ",
+     "written": "ワィ??アィノパスワッアドワナンンデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ワィ??アィノパスワッアドワナンンデスカ",
+     "say": "ワィ??アィノパスワッアドワナンンデスカ",
+     "written": "ワィ??アィノパスワッアドワナンンデスカ"
+    }
+   }
+  },
+  {
+   "id": "kagi",
+   "romaji": "kagi o nakushimashita",
+   "reference": "カギ オ ナクシマシタ",
+   "say": "鍵をなくしました",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "カギッオナクシマシタ",
+     "say": "カギッオナクシマシタ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "カギッオナクシマシタ",
+     "say": "カギッオナクシマシタ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "カギッオナクシマシタ",
+     "say": "カギッオナクシマシタ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "カギッオナクシマシタ",
+     "say": "カギッオナクシマシタ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "カギッオナクシマシタ",
+     "say": "カギッオナクシマシタ"
+    }
+   }
+  },
+  {
+   "id": "chekkuauto",
+   "romaji": "chekkuauto wa nanji desu ka",
+   "reference": "チェックアウト ワ ナンジ デス カ",
+   "say": "チェックアウトは何時ですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "??ジジエックッアウトワナンン?イデスカ",
+     "say": "??ジジエックッアウトワナンン?イデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "??ジジエックッアウトワナンン?イデスカ",
+     "say": "??ジジエックッアウトワナンン?イデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "??ジジエックッアウトワナンン?イデスカ",
+     "say": "??ジジエックッアウトワナンン?イデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "??ジジエックッアウトワナンン?イデスカ",
+     "say": "??ジジエックッアウトワナンン?イデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "??ジジエックッアウトワナンン?イデスカ",
+     "say": "??ジジエックッアウトワナンン?イデスカ"
+    }
+   }
+  },
+  {
+   "id": "tasukete",
+   "romaji": "tasukete kudasai",
+   "reference": "タスケテ クダサイ",
+   "say": "助けてください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "タスケテクダサィ",
+     "say": "タスケテクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "タスケテクダサィ",
+     "say": "タスケテクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "タスケテクダサィ",
+     "say": "タスケテクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "タスケテクダサィ",
+     "say": "タスケテクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "タスケテクダサィ",
+     "say": "タスケテクダサィ"
+    }
+   }
+  },
+  {
+   "id": "kyuukyuusha",
+   "romaji": "kyuukyuusha o yonde kudasai",
+   "reference": "キュウキュウシャ オ ヨンデ クダサイ",
+   "say": "救急車を呼んでください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "キウウキウウ?ャッオョンンデクダサィ",
+     "say": "キウウキウウ?ャッオョンンデクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "キウウキウウ?ャッオョンンデクダサィ",
+     "say": "キウウキウウ?ャッオョンンデクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "キウウキウウ?ャッオョンンデクダサィ",
+     "say": "キウウキウウ?ャッオョンンデクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "キウウキウウ?ャッオョンンデクダサィ",
+     "say": "キウウキウウ?ャッオョンンデクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "キウウキウウ?ャッオョンンデクダサィ",
+     "say": "キウウキウウ?ャッオョンンデクダサィ"
+    }
+   }
+  },
+  {
+   "id": "keisatsu",
+   "romaji": "keisatsu o yonde kudasai",
+   "reference": "ケイサツ オ ヨンデ クダサイ",
+   "say": "警察を呼んでください",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ケィサツッオョンンデクダサィ",
+     "say": "ケィサツッオョンンデクダサィ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ケィサツッオョンンデクダサィ",
+     "say": "ケィサツッオョンンデクダサィ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ケィサツッオョンンデクダサィ",
+     "say": "ケィサツッオョンンデクダサィ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ケィサツッオョンンデクダサィ",
+     "say": "ケィサツッオョンンデクダサィ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ケィサツッオョンンデクダサィ",
+     "say": "ケィサツッオョンンデクダサィ"
+    }
+   }
+  },
+  {
+   "id": "michini",
+   "romaji": "michi ni mayoimashita",
+   "reference": "ミチ ニ マヨイマシタ",
+   "say": "道に迷いました",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ミチニマョィマシタ",
+     "say": "ミチニマョィマシタ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ミチニマョィマシタ",
+     "say": "ミチニマョィマシタ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ミチニマョィマシタ",
+     "say": "ミチニマョィマシタ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ミチニマョィマシタ",
+     "say": "ミチニマョィマシタ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ミチニマョィマシタ",
+     "say": "ミチニマョィマシタ"
+    }
+   }
+  },
+  {
+   "id": "byouin",
+   "romaji": "byouin wa doko desu ka",
+   "reference": "ビョウイン ワ ドコ デス カ",
+   "say": "病院はどこですか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ビビョウィンンワドコデスカ",
+     "say": "ビビョウィンンワドコデスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ビビョウィンンワドコデスカ",
+     "say": "ビビョウィンンワドコデスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ビビョウィンンワドコデスカ",
+     "say": "ビビョウィンンワドコデスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ビビョウィンンワドコデスカ",
+     "say": "ビビョウィンンワドコデスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ビビョウィンンワドコデスカ",
+     "say": "ビビョウィンンワドコデスカ"
+    }
+   }
+  },
+  {
+   "id": "itai",
+   "romaji": "koko ga itai desu",
+   "reference": "ココ ガ イタイ デス",
+   "say": "ここが痛いです",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ココガィタィデス",
+     "say": "ココガィタィデス"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ココガィタィデス",
+     "say": "ココガィタィデス"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ココガィタィデス",
+     "say": "ココガィタィデス"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ココガィタィデス",
+     "say": "ココガィタィデス"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ココガィタィデス",
+     "say": "ココガィタィデス"
+    }
+   }
+  },
+  {
+   "id": "saifu",
+   "romaji": "saifu o nakushimashita",
+   "reference": "サイフ オ ナクシマシタ",
+   "say": "財布をなくしました",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "サィフッオナクシマシタ",
+     "say": "サィフッオナクシマシタ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "サィフッオナクシマシタ",
+     "say": "サィフッオナクシマシタ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "サィフッオナクシマシタ",
+     "say": "サィフッオナクシマシタ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "サィフッオナクシマシタ",
+     "say": "サィフッオナクシマシタ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "サィフッオナクシマシタ",
+     "say": "サィフッオナクシマシタ"
+    }
+   }
+  },
+  {
+   "id": "eigo",
+   "romaji": "eigo o hanasemasu ka",
+   "reference": "エイゴ オ ハナセマス カ",
+   "say": "英語を話せますか",
+   "readings": {
+    "Microsoft Ayumi - Japanese (Japan)": {
+     "reference": "ッエィゴッオハナセマスカ",
+     "say": "ッエィゴッオハナセマスカ"
+    },
+    "Microsoft Haruka - Japanese (Japan)": {
+     "reference": "ッエィゴッオハナセマスカ",
+     "say": "ッエィゴッオハナセマスカ"
+    },
+    "Microsoft Ichiro - Japanese (Japan)": {
+     "reference": "ッエィゴッオハナセマスカ",
+     "say": "ッエィゴッオハナセマスカ"
+    },
+    "Microsoft Sayaka - Japanese (Japan)": {
+     "reference": "ッエィゴッオハナセマスカ",
+     "say": "ッエィゴッオハナセマスカ"
+    },
+    "Microsoft Haruka Desktop - Japanese": {
+     "reference": "ッエィゴッオハナセマスカ",
+     "say": "ッエィゴッオハナセマスカ"
+    }
+   }
+  }
+ ]
+}
