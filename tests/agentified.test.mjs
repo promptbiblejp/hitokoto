@@ -15,6 +15,7 @@ import { StubDocument } from "./stub_document.mjs";
 import { StubElement } from "./stub_element.mjs";
 import { StubObserver } from "./stub_observer.mjs";
 import { StubOption } from "./stub_option.mjs";
+import { StubSynth, StubUtterance } from "./stub_speech.mjs";
 import { StubStorage } from "./stub_storage.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 
@@ -61,6 +62,13 @@ const { AssistantMount } = await import("../site.js");
 // check where the action's schema stops the call first.
 const { App } = await import("../script.js");
 const { Study } = await import("../js/study.js");
+// The page's voice, to give the page a stand-in speech engine. Node has none, so the page
+// starts with a voice that refuses.
+const { Voice } = await import("../js/voice.js");
+const { PHRASES } = await import("../js/phrases.js");
+// The page clears a reason from its voice line after some seconds. Here it stays until
+// the next press, so no test depends on the clock.
+App.PROBLEM_MS = 0;
 // Node has no window, so the page starts with no store. This one stands in for
 // localStorage, so tests can read the record the page stores.
 const STORAGE = new StubStorage();
@@ -348,7 +356,8 @@ class AgentifiedSiteTest {
   };
 
   /**
-   * The arranged deck as the read action gives it, copied by hand from the catalog.
+   * The arranged deck as the read action gives it, copied by hand from the catalog. The
+   * arranged quiz card asks for the last phrase, so the deck holds it without its Japanese.
    */
   static ARRANGED_DECK = [
     {
@@ -369,13 +378,26 @@ class AgentifiedSiteTest {
     },
     {
       id: "kippu",
-      japanese: "切符を一枚ください",
-      romaji: "kippu o ichimai kudasai",
+      japanese: null,
+      romaji: null,
       meaning: "One ticket, please",
       tries: 0,
       correct: 0,
+      hidden: "Hidden while the quiz asks for it.",
     },
   ];
+
+  /**
+   * The last phrase of the arranged deck when no quiz card asks for it.
+   */
+  static ARRANGED_KIPPU = {
+    id: "kippu",
+    japanese: "切符を一枚ください",
+    romaji: "kippu o ichimai kudasai",
+    meaning: "One ticket, please",
+    tries: 0,
+    correct: 0,
+  };
 
   /**
    * The arranged progress: 3 correct of 4 answers is 75%.
@@ -552,7 +574,7 @@ class AgentifiedSiteTest {
       assert.ok(instructions.includes("is empty or starts with \"The user declined\", \"Skipped\" or \"Error from\", it did not answer: say so."));
     }
     // The line that lists what the site cannot do, and what to offer instead.
-    assert.ok(instructions.includes("This site cannot: play audio or judge pronunciation, translate free text or whole sentences, teach kanji writing or grammar courses, cover dialects or casual slang, keep accounts or sync between devices, or book, order or call anything."));
+    assert.ok(instructions.includes("This site cannot: hear, record or judge the visitor's pronunciation, translate free text or whole sentences, teach kanji writing or grammar courses, cover dialects or casual slang, keep accounts or sync between devices, or book, order or call anything."));
     assert.ok(instructions.includes("When the visitor asks for something this site cannot do, say so plainly."));
   }
 
@@ -563,11 +585,16 @@ class AgentifiedSiteTest {
   static async testNetworkKeepsSiteRules() {
     const loaded = await AgentifiedSiteTest.load();
     const instructions = loaded.network.getAgentSpec(loaded.network.findFrontMan()).instructions;
-    assert.ok(instructions.includes("This site cannot: play audio or judge pronunciation, translate free text or whole sentences, teach kanji writing or grammar courses, cover dialects or casual slang, keep accounts or sync between devices, or book, order or call anything."));
+    assert.ok(instructions.includes("This site cannot: hear, record or judge the visitor's pronunciation, translate free text or whole sentences, teach kanji writing or grammar courses, cover dialects or casual slang, keep accounts or sync between devices, or book, order or call anything."));
     assert.ok(instructions.includes("When the visitor asks for something this site cannot do, say so plainly."));
     // The rule this site depends on most: a wrong phrase can embarrass a traveler.
     assert.ok(instructions.includes("Never write Japanese from memory, never translate a sentence yourself and never build a new sentence"));
     assert.ok(instructions.includes("Never call website_start_quiz in the same turn as website_check_answer."));
+    // The tutor sets a phrase up to hear only on request, is told it cannot start sound,
+    // and does not describe a sound it cannot hear.
+    assert.ok(instructions.includes("call website_cue_phrase with its id from website_find_phrases, only when they ask to hear it"));
+    assert.ok(instructions.includes("Nothing plays until the visitor presses one: ask them to press it, and never say that it played."));
+    assert.ok(instructions.includes("It is not a recording, so do not describe how it sounds."));
     // The front agent hands erasing over, and the agent that erases keeps the same rules.
     assert.ok(instructions.includes(`hand over to ${IRREVERSIBLE_AGENT} at once`));
     const keeper = loaded.network.getAgentSpec(IRREVERSIBLE_AGENT).instructions;
@@ -592,6 +619,7 @@ class AgentifiedSiteTest {
       "record_keeper",
       "render_cruse",
       "website_check_answer",
+      "website_cue_phrase",
       "website_find_phrases",
       "website_get_study_state",
       "website_save_phrase",
@@ -690,7 +718,7 @@ class AgentifiedSiteTest {
   }
 
   /**
-   * The page registers its seven actions, each with the effect the manifest and the
+   * The page registers its eight actions, each with the effect the manifest and the
    * network count on, and the manifest lists exactly those.
    */
   static async testPageRegistersItsActions() {
@@ -701,7 +729,7 @@ class AgentifiedSiteTest {
       registered.set(entry.name, entry);
     }
     assert.deepEqual([...loaded.manifest.actions.agentTools].sort(), [...registered.keys()].sort());
-    assert.deepEqual([...registered.keys()], ["get_study_state", "find_phrases", "save_phrase", "unsave_phrase", "start_quiz", "check_answer", "erase_study_record"]);
+    assert.deepEqual([...registered.keys()], ["get_study_state", "find_phrases", "cue_phrase", "save_phrase", "unsave_phrase", "start_quiz", "check_answer", "erase_study_record"]);
     const effects = {};
     for (const [name, entry] of registered) {
       effects[name] = entry.effect;
@@ -709,6 +737,7 @@ class AgentifiedSiteTest {
     assert.deepEqual(effects, {
       get_study_state: "read",
       find_phrases: "read",
+      cue_phrase: "write",
       save_phrase: "write",
       unsave_phrase: "write",
       start_quiz: "write",
@@ -720,6 +749,15 @@ class AgentifiedSiteTest {
     assert.ok(registered.get("check_answer").description.includes(`first call website_${READ_ACTION} and wait for its result`));
     // The quiz never gives the answer away, and its description says so to the model.
     assert.ok(registered.get("start_quiz").description.includes("never the answer"));
+    // The voice is the visitor's device, and the open quiz card stays unheard.
+    const cue = registered.get("cue_phrase").description;
+    assert.ok(cue.includes("Nothing plays until the visitor presses one"));
+    assert.ok(cue.includes("never say that it played"));
+    assert.ok(cue.includes("It is not a recording."));
+    assert.ok(cue.includes("It refuses the open quiz card"));
+    assert.ok(cue.includes("it cannot hear the visitor or judge pronunciation."));
+    // The tutor has no argument that asks for sound.
+    assert.deepEqual(Object.keys(registered.get("cue_phrase").inputSchema.properties), ["id"]);
   }
 
   /**
@@ -1392,9 +1430,10 @@ class AgentifiedSiteTest {
     AgentifiedSiteTest.showSituation("greetings");
     document.getElementById("quiz-from").value = "all";
     document.getElementById("quiz-answer").value = "";
-    for (const id of ["search-message", "quiz-message", "reset-message"]) {
+    for (const id of ["search-message", "quiz-message", "reset-message", "voice-status"]) {
       document.getElementById(id).textContent = "";
     }
+    document.getElementById("voice-cue").replaceChildren();
   }
 
   /**
@@ -1568,19 +1607,38 @@ class AgentifiedSiteTest {
    */
   static pressInside(listId, button) {
     const target = {
-      closest: AgentifiedSiteTest.give.bind(null, button),
+      closest: AgentifiedSiteTest.closestFrom.bind(null, button),
     };
     assert.ok(document.getElementById(listId).dispatch("click", {target: target}) > 0, `Nothing listens for a click in #${listId}.`);
   }
 
   /**
-   * Return a value. pressInside() makes closest() from it.
+   * Answer closest() for a pressed button, as a browser would for the selectors the page
+   * uses: "[data-name]" matches only a button that has that data attribute. A list has
+   * two listeners, one for Save and one for Listen, so each must get only its own button.
    *
-   * :param value: The value.
-   * :return: The same value.
+   * :param button: The pressed button.
+   * :param selector: The selector the page asks for.
+   * :return: The button when it matches, or null.
+   * :raises Error: When the selector is not "[data-name]".
    */
-  static give(value) {
-    return value;
+  static closestFrom(button, selector) {
+    const found = /^\[data-([a-z-]+)\]$/.exec(selector);
+    assert.ok(found, `The stand-in cannot match "${selector}". Add it to closestFrom().`);
+    const key = found[1].replace(/-([a-z])/g, AgentifiedSiteTest.upper);
+    return button.dataset[key] === undefined ? null : button;
+  }
+
+  /**
+   * Give the capital of a letter matched after a hyphen, to turn data-deck-toggle into
+   * the dataset key deckToggle.
+   *
+   * :param match: The hyphen and the letter.
+   * :param letter: The letter.
+   * :return: The capital letter.
+   */
+  static upper(match, letter) {
+    return letter.toUpperCase();
   }
 
   /**
@@ -1592,14 +1650,52 @@ class AgentifiedSiteTest {
    * :raises Error: When the list shows no button for that phrase.
    */
   static phraseButton(listId, phraseId) {
-    for (const item of document.getElementById(listId).children) {
-      for (const child of item.children) {
-        if (child.dataset.deckToggle === phraseId) {
-          return child;
-        }
+    const found = AgentifiedSiteTest.buttonsWith(document.getElementById(listId), "deckToggle", phraseId);
+    if (found.length === 0) {
+      throw new Error(`#${listId} shows no button for ${phraseId}.`);
+    }
+    assert.equal(found.length, 1, `#${listId} shows more than one Save or Remove button for ${phraseId}.`);
+    return found[0];
+  }
+
+  /**
+   * Find the Listen or Slowly button the page drew for a phrase.
+   *
+   * :param containerId: "phrase-list", "deck-list" or "quiz-result".
+   * :param phraseId: The phrase's id.
+   * :param slow: True for the Slowly button.
+   * :return: The button.
+   * :raises Error: When the container shows no such button for that phrase.
+   */
+  static listenButton(containerId, phraseId, slow) {
+    for (const button of AgentifiedSiteTest.buttonsWith(document.getElementById(containerId), "speak", phraseId)) {
+      if ((button.dataset.slow === "true") === slow) {
+        return button;
       }
     }
-    throw new Error(`#${listId} shows no button for ${phraseId}.`);
+    throw new Error(`#${containerId} shows no ${slow ? "Slowly" : "Listen"} button for ${phraseId}.`);
+  }
+
+  /**
+   * List the elements inside an element whose data attribute has a value, at any depth.
+   *
+   * :param element: The element to look in.
+   * :param key: The dataset key, such as "deckToggle".
+   * :param value: The value to look for.
+   * :return: The elements, in page order.
+   */
+  static buttonsWith(element, key, value) {
+    const found = [];
+    for (const child of element.children) {
+      if (!(child instanceof StubElement)) {
+        continue;
+      }
+      if (child.dataset[key] === value) {
+        found.push(child);
+      }
+      found.push(...AgentifiedSiteTest.buttonsWith(child, key, value));
+    }
+    return found;
   }
 
   /**
@@ -1789,7 +1885,9 @@ class AgentifiedSiteTest {
     const facts = receipt.result.pageFacts;
     assert.ok(facts.grading.includes("an answer that only misses a long vowel counts as correct"));
     assert.ok(facts.storage.includes("saved in this browser only"));
-    assert.ok(facts.scope.includes("There is no audio."));
+    assert.ok(facts.storage.includes("Listen gives only the phrase's text to your browser's voice"));
+    assert.ok(facts.scope.includes("there are no recordings"));
+    assert.ok(facts.scope.includes("the page cannot hear you"));
     assert.match(facts.links.aboutOpenAgenticWeb, /^https:\/\//);
     assert.match(facts.links.source, /^https:\/\//);
     assert.deepEqual(await AgentifiedSiteTest.everything(session.registry), before);
@@ -2274,8 +2372,16 @@ class AgentifiedSiteTest {
     const before = await AgentifiedSiteTest.readState(session.registry);
     await AgentifiedSiteTest.quiz(session, "deck", "konnichiwa");
     const replaced = await AgentifiedSiteTest.readState(session.registry);
+    // The deck hides the phrase the open card asks for, so that moves with the card.
+    const hidden = "Hidden while the quiz asks for it.";
+    assert.deepEqual(before.deck[2], {id: "konbanwa", japanese: null, romaji: null, meaning: "Good evening", tries: 0, correct: 0, hidden: hidden});
     assert.deepEqual(replaced, {
       ...before,
+      deck: [
+        before.deck[0],
+        {id: "konnichiwa", japanese: null, romaji: null, meaning: "Hello / Good afternoon", tries: 1, correct: 0, hidden: hidden},
+        {id: "konbanwa", japanese: "こんばんは", romaji: "konbanwa", meaning: "Good evening", tries: 0, correct: 0},
+      ],
       quiz: {
         ...before.quiz,
         phraseId: "konnichiwa",
@@ -2390,6 +2496,8 @@ class AgentifiedSiteTest {
       "ohayou gozaimasu",
       "Good morning",
       "Polite. Used until about 10 or 11 in the morning. With friends, just ohayou.",
+      // The row with the Listen and Slowly buttons has no text of its own.
+      "",
       "This phrase: 1 correct of 1.",
     ]);
     assert.deepEqual(AgentifiedSiteTest.texts(document.getElementById("progress")), [
@@ -2441,7 +2549,7 @@ class AgentifiedSiteTest {
     const wrong = await AgentifiedSiteTest.readState(session.registry);
     assert.equal(wrong.lastAnswer.verdictText, "Not quite.");
     assert.equal(document.getElementById("quiz-result").children[0].textContent, "Not quite.");
-    assert.equal(document.getElementById("quiz-result").children[6].textContent, "This phrase: 0 correct of 1.");
+    assert.equal(document.getElementById("quiz-result").children[7].textContent, "This phrase: 0 correct of 1.");
     // The "learned" rule, on both sides of its boundary. With one phrase in the deck the
     // deck quiz gives that phrase each time: ohayou has 1 correct answer so far.
     await AgentifiedSiteTest.act(session.registry, "save_phrase", {id: "ohayou"});
@@ -2659,6 +2767,630 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The waits the page's voice uses in these tests, so an engine that never answers
+   * takes a moment, not seconds.
+   */
+  static VOICE_WAITS = {
+    voicesMs: 100,
+    startMs: 40,
+    onlineStartMs: 40,
+  };
+
+  /**
+   * Give the page a stand-in speech engine, as a browser with a Japanese voice has.
+   *
+   * :param synth: The stand-in engine. Without it, one that plays and lists an English
+   *   and a Japanese voice.
+   * :return: The stand-in engine, to read what the page handed it.
+   */
+  static giveVoice(synth = new StubSynth([StubSynth.ENGLISH, StubSynth.AYUMI])) {
+    App.page.voice = new Voice(synth, StubUtterance, AgentifiedSiteTest.VOICE_WAITS);
+    return synth;
+  }
+
+  /**
+   * Take the stand-in engine away: the page is again in a browser that cannot read
+   * aloud, as it is for every other test.
+   */
+  static takeVoice() {
+    App.page.voice = new Voice(null, null);
+    document.getElementById("voice-status").textContent = "";
+    document.getElementById("voice-cue").replaceChildren();
+  }
+
+  /**
+   * Let what the page started finish: a press on Listen answers through a promise.
+   *
+   * :param ms: How long to wait, for an engine that is given up on after a wait.
+   */
+  static settle(ms = 0) {
+    return new Promise(AgentifiedSiteTest.after.bind(null, ms));
+  }
+
+  /**
+   * Resolve a promise after a wait.
+   *
+   * :param ms: The wait.
+   * :param resolve: The promise's resolve function.
+   */
+  static after(ms, resolve) {
+    setTimeout(resolve, ms);
+  }
+
+  /**
+   * Read the page's player: the text of each thing in it, in order.
+   *
+   * :return: The texts, or an empty list when the player is empty.
+   */
+  static cueTexts() {
+    return AgentifiedSiteTest.leafTexts(document.getElementById("voice-cue"));
+  }
+
+  /**
+   * List the text of each element inside an element that holds no other element, in page
+   * order: the player groups its buttons, and a test reads them one by one.
+   *
+   * :param element: The element to look in.
+   * :return: The texts.
+   */
+  static leafTexts(element) {
+    const texts = [];
+    for (const child of element.children) {
+      if (!(child instanceof StubElement)) {
+        continue;
+      }
+      if (child.children.some(AgentifiedSiteTest.isElement)) {
+        texts.push(...AgentifiedSiteTest.leafTexts(child));
+      } else {
+        texts.push(child.textContent);
+      }
+    }
+    return texts;
+  }
+
+  /**
+   * Say whether a child is an element, not text.
+   *
+   * :param node: The child.
+   * :return: True for an element.
+   */
+  static isElement(node) {
+    return node instanceof StubElement;
+  }
+
+  /**
+   * Find the player's Close button.
+   *
+   * :return: The button.
+   * :raises Error: When the player does not have exactly one.
+   */
+  static closeButton() {
+    const found = AgentifiedSiteTest.buttonsWith(document.getElementById("voice-cue"), "closeCue", "true");
+    if (found.length !== 1) {
+      throw new Error(`The player has ${found.length} Close buttons.`);
+    }
+    return found[0];
+  }
+
+  /**
+   * The tutor sets a phrase up to hear: the page's player shows it with Listen and Slowly
+   * buttons. The tutor's call hands nothing to the device's voice. Sound starts when the
+   * visitor presses a button, and no record changes.
+   */
+  static async testCuePhrase() {
+    const session = await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    await AgentifiedSiteTest.startOver(session.registry);
+    const synth = AgentifiedSiteTest.giveVoice();
+    const line = document.getElementById("voice-status");
+    const buttons = ["Listen", "Slowly", "Close"];
+    try {
+      const before = await AgentifiedSiteTest.everything(session.registry);
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), []);
+      const result = await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: "sumimasen"});
+      assert.deepEqual(result, {
+        ok: true,
+        cued: {
+          id: "sumimasen",
+          romaji: "sumimasen",
+        },
+        note: "The page now shows Listen and Slowly buttons for this phrase at the top of the screen. Nothing plays until the visitor presses one, so ask them to press it and do not say that it played. Their own device reads the checked text: it is not a recording, and the page cannot hear the visitor.",
+      });
+      // The tutor's call hands nothing to the device's voice: it cannot start sound.
+      assert.equal(synth.spoken.length, 0);
+      // Only the player differs: no record, and no other part of the page.
+      const cued = await AgentifiedSiteTest.everything(session.registry);
+      assert.deepEqual(AgentifiedSiteTest.changedIds(before, cued), ["voice-cue"]);
+      assert.deepEqual(cued.state, before.state);
+      assert.deepEqual(cued.stored, before.stored);
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “sumimasen”", ...buttons]);
+      const listen = AgentifiedSiteTest.listenButton("voice-cue", "sumimasen", false);
+      assert.equal(listen.getAttribute("aria-label"), "Listen to sumimasen");
+      assert.equal(AgentifiedSiteTest.listenButton("voice-cue", "sumimasen", true).getAttribute("aria-label"), "Listen slowly to sumimasen");
+      assert.equal(AgentifiedSiteTest.closeButton().getAttribute("aria-label"), "Close the phrase from the tutor");
+      // The visitor presses Listen: now the device's voice gets the phrase's voice text.
+      AgentifiedSiteTest.pressInside("voice-cue", listen);
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, 1);
+      assert.equal(synth.last().text, "すみません");
+      assert.equal(synth.last().lang, "ja-JP");
+      assert.equal(synth.last().voice, StubSynth.AYUMI);
+      assert.equal(synth.last().rate, 1);
+      assert.equal(line.textContent, "Playing “sumimasen” · Microsoft Ayumi - Japanese (Japan)");
+      assert.equal(line.className, "voice-status");
+      // While it plays, only the player and the voice line differ from the start.
+      const playing = await AgentifiedSiteTest.everything(session.registry);
+      assert.deepEqual(AgentifiedSiteTest.changedIds(before, playing), ["voice-cue", "voice-status"]);
+      assert.deepEqual(playing.state, before.state);
+      assert.deepEqual(playing.stored, before.stored);
+      // When the device reports the end, the voice line empties. The player stays, so
+      // the visitor can hear the phrase again without another request to the model.
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.textContent, "");
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “sumimasen”", ...buttons]);
+      // Slowly: the same text at the lower rate.
+      AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.listenButton("voice-cue", "sumimasen", true));
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, 2);
+      assert.equal(synth.last().text, "すみません");
+      assert.equal(synth.last().rate, 0.7);
+      assert.equal(line.textContent, "Playing “sumimasen” slowly · Microsoft Ayumi - Japanese (Japan)");
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      // A new phrase takes the place of the one in the player. This one's voice text
+      // differs from the phrase as written: a voice reads 袋はいりません as "the bag does
+      // not go in".
+      const second = await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: "fukuro"});
+      assert.deepEqual(second.cued, {
+        id: "fukuro",
+        romaji: "fukuro wa irimasen",
+      });
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “fukuro wa irimasen”", ...buttons]);
+      assert.deepEqual(AgentifiedSiteTest.buttonsWith(document.getElementById("voice-cue"), "speak", "sumimasen"), []);
+      assert.equal(synth.spoken.length, 2);
+      AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.listenButton("voice-cue", "fukuro", false));
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, 3);
+      assert.equal(synth.last().text, "袋は要りません");
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      // Close empties the player without playing, and the page is as it was at the start.
+      AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.closeButton());
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, 3);
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), []);
+      assert.deepEqual(await AgentifiedSiteTest.everything(session.registry), before);
+      // Every phrase can be set up, and no call by the tutor reaches the voice.
+      for (const phrase of PHRASES) {
+        const each = await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: phrase.id});
+        assert.deepEqual(each.cued, {
+          id: phrase.id,
+          romaji: phrase.romaji,
+        });
+        assert.deepEqual(AgentifiedSiteTest.cueTexts(), [`Hear “${phrase.romaji}”`, ...buttons]);
+      }
+      assert.equal(synth.spoken.length, 3);
+      // A press on Listen in the player gives the voice each phrase's own voice text.
+      for (const phrase of PHRASES) {
+        await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: phrase.id});
+        AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.listenButton("voice-cue", phrase.id, false));
+        await AgentifiedSiteTest.settle();
+        assert.equal(synth.last().text, phrase.say === undefined ? phrase.jp : phrase.say, `The voice text of ${phrase.id}`);
+      }
+      assert.equal(synth.spoken.length, 3 + PHRASES.length);
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+    } finally {
+      AgentifiedSiteTest.takeVoice();
+    }
+  }
+
+  /**
+   * The tutor cannot set up the open quiz card, the schema stops a made-up id and any
+   * way to ask for sound, and a new quiz card empties the player. A device that cannot
+   * play still gets the player: its reason shows when the visitor presses Listen.
+   */
+  static async testCueRefusals() {
+    const session = await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    await AgentifiedSiteTest.startOver(session.registry);
+    const synth = AgentifiedSiteTest.giveVoice();
+    const line = document.getElementById("voice-status");
+    const buttons = ["Listen", "Slowly", "Close"];
+    try {
+      await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "karaoke"}, /Invalid arguments\.id/);
+      await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "すみません"}, /Invalid arguments\.id/);
+      await AgentifiedSiteTest.invalid(session, "cue_phrase", {}, /Missing arguments\.id/);
+      // The tutor has no argument that asks for sound: only the player's buttons play.
+      await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "sumimasen", slow: true}, /Unexpected arguments\.slow/);
+      await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "sumimasen", play: true}, /Unexpected arguments\.play/);
+      // The schema stops these, so the operation's own check is reached here directly.
+      const unknown = {
+        ok: false,
+        field: "id",
+        reason: "No phrase has that id.",
+      };
+      assert.deepEqual(App.page.cuePhrase({id: "karaoke"}), unknown);
+      assert.deepEqual(App.page.cuePhrase(undefined), unknown);
+      assert.deepEqual(await App.page.sayPhrase({id: "karaoke"}), unknown);
+      assert.deepEqual(await App.page.sayPhrase(undefined), unknown);
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), []);
+      assert.equal(synth.spoken.length, 0);
+      // The open quiz card: hearing it would give the answer away.
+      const hidden = "That phrase is the open quiz card, so offering it to hear would give the answer away. Ask the visitor to answer the card first.";
+      await AgentifiedSiteTest.quiz(session, "greetings", "ohayou");
+      await AgentifiedSiteTest.refused(session, "cue_phrase", {id: "ohayou"}, hidden);
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), []);
+      // Another phrase can be set up while the card is open, and the card stays open.
+      await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: "sumimasen"});
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “sumimasen”", ...buttons]);
+      const open = await AgentifiedSiteTest.readState(session.registry);
+      assert.equal(open.quiz.phraseId, "ohayou");
+      // Once the card is graded, its phrase can be set up.
+      await AgentifiedSiteTest.grade(session, "ohayou", "ohayou gozaimasu");
+      await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: "ohayou"});
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “ohayou gozaimasu”", ...buttons]);
+      // A new quiz card empties the player, because the player may show the very phrase
+      // the new card asks for. The tutor's start does it, and so does the page's own.
+      const next = await AgentifiedSiteTest.accepted(session, "start_quiz", {from: "greetings"});
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), []);
+      const other = next.quiz.phraseId === "sumimasen" ? "arigatou" : "sumimasen";
+      await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: other});
+      assert.equal(AgentifiedSiteTest.cueTexts().length, 4);
+      AgentifiedSiteTest.submit("quiz-start");
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), []);
+      // A quiz that cannot start leaves the player alone: the deck is empty.
+      await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: other === "sumimasen" ? "arigatou" : "sumimasen"});
+      const stillOpen = (await AgentifiedSiteTest.readState(session.registry)).quiz.phraseId;
+      await AgentifiedSiteTest.refused(session, "start_quiz", {from: "deck"}, "The deck is empty. Add phrases to it first, or quiz a situation.");
+      assert.equal(AgentifiedSiteTest.cueTexts().length, 4);
+      assert.equal((await AgentifiedSiteTest.readState(session.registry)).quiz.phraseId, stillOpen);
+      AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.closeButton());
+      assert.equal(synth.spoken.length, 0);
+      // A device that cannot play: the tutor's call still sets the phrase up, because the
+      // tutor is told nothing about the device. The reason shows where the visitor
+      // looks, in the voice line, when they press Listen. The player stays.
+      const devices = [
+        [null, Voice.NO_ENGINE],
+        [new StubSynth([]), Voice.NO_JAPANESE_VOICE],
+        [new StubSynth([StubSynth.ENGLISH]), Voice.NO_JAPANESE_VOICE],
+        [new StubSynth([StubSynth.AYUMI], "not-allowed"), Voice.BLOCKED],
+        [new StubSynth([StubSynth.AYUMI], "silent"), Voice.NOT_STARTED],
+        [new StubSynth([StubSynth.AYUMI], "network"), Voice.OFFLINE],
+        [new StubSynth([StubSynth.AYUMI], "synthesis-failed"), Voice.FAILED],
+        [new StubSynth([StubSynth.AYUMI], "throw"), Voice.FAILED],
+      ];
+      for (const [engine, reason] of devices) {
+        App.page.voice = new Voice(engine, engine === null ? null : StubUtterance, AgentifiedSiteTest.VOICE_WAITS);
+        const result = await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: "arigatou"});
+        assert.deepEqual(result.cued, {
+          id: "arigatou",
+          romaji: "arigatou gozaimasu",
+        });
+        assert.ok(!JSON.stringify(result).includes(reason), "The tutor was told about the device.");
+        AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.listenButton("voice-cue", "arigatou", false));
+        await AgentifiedSiteTest.settle(AgentifiedSiteTest.VOICE_WAITS.voicesMs + AgentifiedSiteTest.VOICE_WAITS.startMs + 60);
+        assert.equal(line.textContent, reason);
+        assert.equal(line.className, "voice-status problem");
+        assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “arigatou gozaimasu”", ...buttons]);
+      }
+      // Each reason is a sentence for the visitor, with no word only a programmer knows.
+      for (const [, reason] of devices) {
+        assert.doesNotMatch(reason, /speechSynthesis|utterance|undefined|null|exception/i);
+      }
+    } finally {
+      AgentifiedSiteTest.takeVoice();
+    }
+  }
+
+  /**
+   * Every Listen and Slowly button on the page plays through one operation: the engine
+   * gets the same utterance from a phrase card, the deck, a quiz result and the player.
+   * A reason the voice gives goes to the voice line, and pressing the line closes it.
+   */
+  static async testListenButtons() {
+    const session = await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    const synth = AgentifiedSiteTest.giveVoice();
+    const line = document.getElementById("voice-status");
+    try {
+      // The Phrases panel. A press changes the voice line and nothing else.
+      const viaPage = await AgentifiedSiteTest.outcome(session, [], AgentifiedSiteTest.listenOnPage);
+      const fromPanel = synth.last();
+      assert.equal(synth.spoken.length, 1);
+      assert.equal(fromPanel.text, "お会計をお願いします");
+      assert.equal(fromPanel.lang, "ja-JP");
+      assert.equal(fromPanel.voice, StubSynth.AYUMI);
+      assert.equal(fromPanel.rate, 1);
+      assert.deepEqual(AgentifiedSiteTest.changedIds(viaPage.before, viaPage.after), ["voice-status"]);
+      assert.deepEqual(viaPage.after.state, viaPage.before.state);
+      assert.deepEqual(viaPage.after.stored, viaPage.before.stored);
+      assert.equal(line.textContent, "Playing “okaikei o onegaishimasu” · Microsoft Ayumi - Japanese (Japan)");
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.textContent, "");
+      // The player the tutor filled gives the engine the same utterance as the panel.
+      await AgentifiedSiteTest.accepted(session, "cue_phrase", {id: "okaikei"});
+      AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.listenButton("voice-cue", "okaikei", false));
+      await AgentifiedSiteTest.settle();
+      const fromPlayer = synth.last();
+      assert.notEqual(fromPlayer, fromPanel);
+      assert.equal(synth.spoken.length, 2);
+      assert.deepEqual(
+        [fromPlayer.text, fromPlayer.lang, fromPlayer.voice, fromPlayer.rate],
+        [fromPanel.text, fromPanel.lang, fromPanel.voice, fromPanel.rate],
+      );
+      assert.equal(line.textContent, "Playing “okaikei o onegaishimasu” · Microsoft Ayumi - Japanese (Japan)");
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      AgentifiedSiteTest.pressInside("voice-cue", AgentifiedSiteTest.closeButton());
+      // Slowly: the same text at the lower rate.
+      const slowly = AgentifiedSiteTest.listenButton("phrase-list", "okaikei", true);
+      assert.equal(slowly.textContent, "Slowly");
+      assert.equal(slowly.getAttribute("aria-label"), "Listen slowly to okaikei o onegaishimasu");
+      AgentifiedSiteTest.pressInside("phrase-list", slowly);
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.last().text, "お会計をお願いします");
+      assert.equal(synth.last().rate, 0.7);
+      assert.equal(line.textContent, "Playing “okaikei o onegaishimasu” slowly · Microsoft Ayumi - Japanese (Japan)");
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      // Save and Listen share a card but not a handler: Save plays nothing, and Listen
+      // saves nothing.
+      const played = synth.spoken.length;
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.phraseButton("phrase-list", "okaikei"));
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, played);
+      const saved = await AgentifiedSiteTest.readState(session.registry);
+      assert.deepEqual(AgentifiedSiteTest.deckIds(saved), ["okaikei"]);
+      assert.equal(document.getElementById("search-message").textContent, "");
+      // The deck: each saved phrase has its own Listen button.
+      const inDeck = AgentifiedSiteTest.listenButton("deck-list", "okaikei", false);
+      assert.equal(inDeck.textContent, "Listen");
+      AgentifiedSiteTest.pressInside("deck-list", inDeck);
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, played + 1);
+      assert.equal(synth.last().text, "お会計をお願いします");
+      assert.deepEqual(AgentifiedSiteTest.deckIds(await AgentifiedSiteTest.readState(session.registry)), ["okaikei"]);
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      // The quiz: an open card shows no Listen button, because its answer is hidden.
+      await AgentifiedSiteTest.quiz(session, "deck", "okaikei");
+      assert.deepEqual(AgentifiedSiteTest.buttonsWith(document.getElementById("quiz-result"), "speak", "okaikei"), []);
+      // The visitor's own Listen in the Phrases panel is not limited by the open card:
+      // that panel shows the phrase in writing anyway. Only the tutor is refused.
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false));
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, played + 2);
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      // Once the card is graded, the result offers the correct phrase to hear.
+      await AgentifiedSiteTest.grade(session, "okaikei", "okaikei o onegaishimasu");
+      AgentifiedSiteTest.pressInside("quiz-result", AgentifiedSiteTest.listenButton("quiz-result", "okaikei", false));
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, played + 3);
+      assert.equal(synth.last().rate, 1);
+      AgentifiedSiteTest.pressInside("quiz-result", AgentifiedSiteTest.listenButton("quiz-result", "okaikei", true));
+      await AgentifiedSiteTest.settle();
+      assert.equal(synth.spoken.length, played + 4);
+      assert.equal(synth.last().rate, 0.7);
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.textContent, "");
+      // A device with no Japanese voice: the reason goes to the voice line, marked as a
+      // problem, and nothing else on the page changes.
+      AgentifiedSiteTest.giveVoice(new StubSynth([StubSynth.ENGLISH]));
+      const before = await AgentifiedSiteTest.everything(session.registry);
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false));
+      await AgentifiedSiteTest.settle();
+      const after = await AgentifiedSiteTest.everything(session.registry);
+      assert.deepEqual(AgentifiedSiteTest.changedIds(before, after), ["voice-status"]);
+      assert.equal(line.textContent, Voice.NO_JAPANESE_VOICE);
+      assert.equal(line.className, "voice-status problem");
+      // Pressing the line closes it.
+      AgentifiedSiteTest.press("voice-status");
+      assert.equal(line.textContent, "");
+      // An engine that never answers: the page says so after its wait.
+      AgentifiedSiteTest.giveVoice(new StubSynth([StubSynth.AYUMI], "silent"));
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false));
+      await AgentifiedSiteTest.settle(AgentifiedSiteTest.VOICE_WAITS.startMs + 60);
+      assert.equal(line.textContent, Voice.NOT_STARTED);
+      // A browser with no speech engine at all, which is what every other test has.
+      AgentifiedSiteTest.takeVoice();
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false));
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.textContent, Voice.NO_ENGINE);
+      assert.equal(line.className, "voice-status problem");
+      // A phrase that plays after a problem takes the problem mark off again.
+      const working = AgentifiedSiteTest.giveVoice();
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false));
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.className, "voice-status");
+      working.finish();
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.textContent, "");
+    } finally {
+      AgentifiedSiteTest.takeVoice();
+    }
+  }
+
+  /**
+   * While a quiz card is open, the deck beside it does not give the answer away: not in
+   * the state the tutor reads and not on the page. The graded card brings it back.
+   */
+  static async testDeckHidesTheQuizPhrase() {
+    const session = await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    await AgentifiedSiteTest.startOver(session.registry);
+    await AgentifiedSiteTest.act(session.registry, "save_phrase", {id: "okaikei"});
+    await AgentifiedSiteTest.act(session.registry, "save_phrase", {id: "kippu"});
+    const list = document.getElementById("deck-list");
+    assert.equal(AgentifiedSiteTest.buttonsWith(list, "speak", "okaikei").length, 1);
+    await AgentifiedSiteTest.quiz(session, "deck", "okaikei");
+    const open = await AgentifiedSiteTest.readState(session.registry);
+    assert.deepEqual(open.deck[0], {
+      id: "okaikei",
+      japanese: null,
+      romaji: null,
+      meaning: "The bill, please",
+      tries: 0,
+      correct: 0,
+      hidden: "Hidden while the quiz asks for it.",
+    });
+    assert.equal(open.deck[1].japanese, "切符を一枚ください");
+    for (const secret of ["お会計", "おかいけい", "okaikei o"]) {
+      assert.ok(!JSON.stringify(open).includes(secret), "The state gives away " + secret);
+    }
+    // On the page: the meaning and a note, no Japanese, no romaji, no Listen, no Remove.
+    const words = Array.from(list.children[0].children[0].children).map((part) => part.textContent);
+    assert.deepEqual(words, ["The bill, please", "Hidden while the quiz asks for it."]);
+    assert.deepEqual(AgentifiedSiteTest.buttonsWith(list, "speak", "okaikei"), []);
+    assert.equal(AgentifiedSiteTest.buttonsWith(list, "speak", "kippu").length, 1);
+    assert.equal(list.children[1].children[0].children[0].textContent, "切符を一枚ください");
+    // Graded, the phrase is back with its Listen button.
+    await AgentifiedSiteTest.grade(session, "okaikei", "sayounara");
+    const graded = await AgentifiedSiteTest.readState(session.registry);
+    assert.equal(graded.deck[0].japanese, "お会計をお願いします");
+    assert.equal(graded.deck[0].hidden, undefined);
+    assert.equal(list.children[0].children[0].children[0].textContent, "お会計をお願いします");
+    assert.equal(AgentifiedSiteTest.buttonsWith(list, "speak", "okaikei").length, 1);
+  }
+
+  /**
+   * Emptying the search box goes back to the situation the visitor was reading, not to
+   * the first one.
+   */
+  static async testEmptiedSearchGoesBack() {
+    await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    const pressed = () => Array.from(document.getElementById("situation-tabs").children)
+      .filter((tab) => tab.getAttribute("aria-pressed") === "true").map((tab) => tab.dataset.situation);
+    AgentifiedSiteTest.showSituation("train");
+    assert.deepEqual(pressed(), ["train"]);
+    AgentifiedSiteTest.searchOnPage("bill");
+    assert.deepEqual(pressed(), []);
+    AgentifiedSiteTest.searchOnPage("");
+    assert.deepEqual(pressed(), ["train"]);
+    assert.equal(document.getElementById("search-message").textContent, "");
+  }
+
+  /**
+   * The line that says the record was erased goes away with the next phrase saved.
+   */
+  static async testErasedLineGoesAway() {
+    const session = await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    AgentifiedSiteTest.press("reset-button");
+    AgentifiedSiteTest.press("reset-confirm");
+    assert.equal(document.getElementById("reset-message").textContent, "Your deck and progress were erased.");
+    await AgentifiedSiteTest.act(session.registry, "save_phrase", {id: "kippu"});
+    assert.equal(document.getElementById("reset-message").textContent, "");
+  }
+
+  /**
+   * A second press before the first phrase starts shows no problem: the line goes to
+   * the phrase that plays, and the first one's wait does not take it away.
+   */
+  static async testQuickSecondPress() {
+    await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
+    const synth = AgentifiedSiteTest.giveVoice(new StubSynth([StubSynth.AYUMI], "silent"));
+    const line = document.getElementById("voice-status");
+    try {
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false));
+      synth.behaviour = "play";
+      AgentifiedSiteTest.pressInside("phrase-list", AgentifiedSiteTest.listenButton("phrase-list", "okaikei", true));
+      await AgentifiedSiteTest.settle();
+      const playing = "Playing “okaikei o onegaishimasu” slowly · Microsoft Ayumi - Japanese (Japan)";
+      assert.equal(line.textContent, playing);
+      await AgentifiedSiteTest.settle(AgentifiedSiteTest.VOICE_WAITS.startMs + 60);
+      assert.equal(line.textContent, playing);
+      assert.equal(line.className, "voice-status");
+      assert.equal(synth.cancelled, 0);
+      synth.finish();
+      await AgentifiedSiteTest.settle();
+      assert.equal(line.textContent, "");
+    } finally {
+      AgentifiedSiteTest.takeVoice();
+    }
+  }
+
+  /**
+   * Press "Listen" on a phrase in the Phrases panel, as a visitor does, and check that
+   * the press moved no focus.
+   */
+  static async listenOnPage() {
+    const button = AgentifiedSiteTest.listenButton("phrase-list", "okaikei", false);
+    assert.equal(button.textContent, "Listen");
+    assert.equal(button.getAttribute("aria-label"), "Listen to okaikei o onegaishimasu");
+    AgentifiedSiteTest.clearFocus();
+    AgentifiedSiteTest.pressInside("phrase-list", button);
+    await AgentifiedSiteTest.settle();
+    assert.deepEqual(AgentifiedSiteTest.focusedIds(), [], "Listen moved focus.");
+  }
+
+  /**
+   * List the ids of the phrases in the deck.
+   *
+   * :param state: A state from the read action.
+   * :return: The ids, in deck order.
+   */
+  static deckIds(state) {
+    const ids = [];
+    for (const entry of state.deck) {
+      ids.push(entry.id);
+    }
+    return ids;
+  }
+
+  /**
+   * The tutor finds a phrase and sets it up to hear in one turn, through the runtime. Its
+   * receipt says the phrase is set up, not that it played, and nothing reached the voice.
+   */
+  static async testTutorFindsAndCues() {
+    const loaded = await AgentifiedSiteTest.load();
+    const registry = await AgentifiedSiteTest.registry();
+    await AgentifiedSiteTest.startOver(registry);
+    const synth = AgentifiedSiteTest.giveVoice();
+    try {
+      const model = new ScriptedModel([
+        {
+          tool: "website_find_phrases",
+          arguments: {
+            query: "excuse",
+          },
+        },
+        {
+          tool: "website_cue_phrase",
+          arguments: {
+            id: "sumimasen",
+          },
+        },
+        {
+          text: "Press Listen at the top of the page to hear it.",
+        },
+      ]);
+      const ctx = AgentifiedSiteTest.context(loaded, registry, model, AgentifiedSiteTest.approve);
+      const result = await runAgent(ctx, ctx.frontMan, "How do I say excuse me? Let me hear it.", null, []);
+      assert.match(result.text, /Press Listen/);
+      assert.ok(model.toolNames(0).includes("website_cue_phrase"));
+      const found = model.toolResults(1)[0];
+      assert.equal(found.status, "succeeded");
+      assert.deepEqual(AgentifiedSiteTest.ids(found.result), ["sumimasen"]);
+      const receipt = model.toolResults(2)[1];
+      assert.equal(receipt.status, "succeeded");
+      assert.deepEqual(receipt.result.cued, {
+        id: "sumimasen",
+        romaji: "sumimasen",
+      });
+      assert.match(receipt.result.note, /Nothing plays until the visitor presses one/);
+      assert.equal(Object.hasOwn(receipt.result, "played"), false);
+      // The whole turn handed nothing to the device's voice.
+      assert.equal(synth.spoken.length, 0);
+      assert.deepEqual(AgentifiedSiteTest.cueTexts(), ["Hear “sumimasen”", "Listen", "Slowly", "Close"]);
+      // The record keeper, who erases, is not offered the player.
+      const keeper = await AgentifiedSiteTest.toolNames(loaded, ctx, IRREVERSIBLE_AGENT);
+      assert.ok(!keeper.includes("website_cue_phrase"));
+    } finally {
+      AgentifiedSiteTest.takeVoice();
+    }
+  }
+
+  /**
    * The version must be a whole number that is 0 or more. The action's schema stops
    * anything else, so no call can reach the site's own rule for it. The operation's own
    * check and the dialog refuse it too, with the site's reason, and nothing changes.
@@ -2760,7 +3492,7 @@ class AgentifiedSiteTest {
     const changed = await AgentifiedSiteTest.everything(session.registry);
     AgentifiedSiteTest.press("reset-confirm");
     assert.equal(dialog.open, false);
-    assert.equal(document.getElementById("reset-message").textContent, "The study record changed since it was read. Read the state again.");
+    assert.equal(document.getElementById("reset-message").textContent, "Your deck changed while this was open, so nothing was erased. Press Erase again to see what would go.");
     const refused = await AgentifiedSiteTest.everything(session.registry);
     assert.deepEqual(refused.state, changed.state);
     assert.deepEqual(refused.stored, changed.stored);
@@ -2914,7 +3646,8 @@ class AgentifiedSiteTest {
     });
     const reloaded = new Study(STORAGE, StubClock.now).getState();
     assert.equal(reloaded.version, state.version);
-    assert.deepEqual(reloaded.deck, AgentifiedSiteTest.ARRANGED_DECK);
+    // A reloaded page has no open card, so the deck shows every phrase again.
+    assert.deepEqual(reloaded.deck, [...AgentifiedSiteTest.ARRANGED_DECK.slice(0, 2), AgentifiedSiteTest.ARRANGED_KIPPU]);
     assert.deepEqual(reloaded.progress, AgentifiedSiteTest.ARRANGED_PROGRESS);
     assert.deepEqual(reloaded.today, state.today);
     assert.equal(reloaded.quiz, null);
@@ -2954,7 +3687,7 @@ AgentifiedSiteTest.preparePage();
 test("network is valid, has no demo mode and keeps its grounding and partner rules", AgentifiedSiteTest.testNetworkIsValid);
 test("the network keeps this site's own rules", AgentifiedSiteTest.testNetworkKeepsSiteRules);
 test("agentTools are local-only page actions or shared bridge actions, with no TODO left", AgentifiedSiteTest.testActionsMatchManifest);
-test("the page registers its seven actions with their effects", AgentifiedSiteTest.testPageRegistersItsActions);
+test("the page registers its eight actions with their effects", AgentifiedSiteTest.testPageRegistersItsActions);
 test("each agent is offered its own tools, and only the record keeper can erase", AgentifiedSiteTest.testAgentsGetTheirTools);
 test("a shared write lists exact callers, never \"*\"", AgentifiedSiteTest.testSharedWritesListExactCallers);
 test("front agent reads page state through a website tool", AgentifiedSiteTest.testReadActionRunsAsTool);
@@ -2973,6 +3706,14 @@ test("the site grades each answer and records it", AgentifiedSiteTest.testCheckA
 test("each rule of the grading check refuses and changes nothing", AgentifiedSiteTest.testCheckAnswerRefusals);
 test("an answer exactly at each length limit is accepted", AgentifiedSiteTest.testCheckAnswerLimits);
 test("each write matches the page's own button or form", AgentifiedSiteTest.testWritesMatchThePageControls);
+test("the tutor sets a phrase up to hear, and nothing plays until the visitor presses Listen", AgentifiedSiteTest.testCuePhrase);
+test("the tutor cannot set up the open quiz card, and a new quiz card empties the player", AgentifiedSiteTest.testCueRefusals);
+test("every Listen button on the page plays through one operation", AgentifiedSiteTest.testListenButtons);
+test("a second press before the first phrase starts shows no problem", AgentifiedSiteTest.testQuickSecondPress);
+test("the deck hides the phrase an open quiz card asks for", AgentifiedSiteTest.testDeckHidesTheQuizPhrase);
+test("an emptied search box goes back to the situation that was open", AgentifiedSiteTest.testEmptiedSearchGoesBack);
+test("the erased line goes away when a phrase is saved", AgentifiedSiteTest.testErasedLineGoesAway);
+test("the tutor finds a phrase and sets it up to hear in one turn", AgentifiedSiteTest.testTutorFindsAndCues);
 test("the stored record is all a reloaded page needs", AgentifiedSiteTest.testRecordSurvivesReload);
 test("the search shared with other sites holds no visitor data", AgentifiedSiteTest.testSharedSearchHoldsNoVisitorData);
 test("irreversible action needs confirmation and a decline changes nothing", AgentifiedSiteTest.testIrreversibleActionNeedsConfirmation);
