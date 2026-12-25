@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hitokoto · Japanese phrases for the moment you need them</title>
-  <meta name="description" content="48 everyday Japanese phrases for travelers, sorted by situation, with a study deck and a quiz that grades your answer. An open agentic website: its assistant runs in your browser, and other sites' assistants can ask it for the right phrase.">
+  <meta name="description" content="48 everyday Japanese phrases for travelers, sorted by situation, with a Listen button, a study deck and a quiz that grades your answer. An open agentic website: its assistant runs in your browser, and other sites' assistants can ask it for the right phrase.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="script.js"></script>
@@ -22,17 +22,21 @@
       <a href="#deck">My deck</a>
       <a href="#assistant" class="nav-ask">Ask the tutor</a>
     </nav>
+    <div class="voice-bar">
+      <div id="voice-cue" class="voice-cue" role="group" aria-label="Phrase from the tutor" aria-live="polite"></div>
+      <p id="voice-status" class="voice-status" role="status" title="Press to close"></p>
+    </div>
   </header>
 
   <main id="top">
     <section class="hero">
       <p class="eyebrow">一言 <span>hitokoto</span> · “one word”</p>
       <h1>The Japanese you need,<br>the moment you need it.</h1>
-      <p class="lead">48 phrases for real situations in Japan: ordering, trains, shops, hotels and emergencies. Read them, save them, and quiz yourself until they stick.</p>
+      <p class="lead">48 phrases for real situations in Japan: greetings, ordering, trains, shops, hotels and emergencies. Read them, hear them, save them, and quiz yourself until they stick.</p>
       <div id="page-facts" class="facts">
         <p id="fact-grading">The quiz shows a meaning and you type the Japanese, in romaji or hiragana. The site grades it: other common romaji spellings are accepted, and an answer that only misses a long vowel counts as correct with a reminder.</p>
-        <p id="fact-storage">Your deck and your answers are saved in this browser only. There are no accounts and no server. If you use the tutor, your messages and the page data it reads go to the AI provider you choose.</p>
-        <p id="fact-scope">Phrases are polite standard Japanese (Tokyo). Romaji is Hepburn with long vowels written out, such as ou and uu. There is no audio.</p>
+        <p id="fact-storage">Your deck and your answers are saved in this browser only. There are no accounts and no server. If you use the tutor, your messages and the page data it reads go to the AI provider you choose. Listen gives only the phrase's text to your browser's voice, which on some browsers is an online service.</p>
+        <p id="fact-scope">Phrases are polite standard Japanese (Tokyo). Romaji is Hepburn with long vowels written out, such as ou and uu. Listen reads a phrase with the Japanese voice your device already has: there are no recordings, so the sound depends on the device, and the page cannot hear you. Sound starts only when you press Listen: the tutor can put a phrase at the top of the screen for you, but it cannot play it.</p>
       </div>
     </section>
 
@@ -83,7 +87,7 @@
 
     <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask the Hitokoto tutor</h2>
-      <p>Tell the tutor where you are and what you want to say. It finds the phrase on this page, saves it to your deck, and quizzes you on it.</p>
+      <p>Tell the tutor where you are and what you want to say. It finds the phrase on this page, sets it up for you to hear, saves it to your deck, and quizzes you on it.</p>
       <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
@@ -103,6 +107,7 @@
       <p>Source and license: <a id="link-source" href="https://github.com/promptbiblejp/hitokoto">github.com/promptbiblejp/hitokoto</a> (Apache-2.0).</p>
     </section>
   </main>
+
 
   <footer class="foot">
     <p>Hitokoto · built for the Open Agentic Web Challenge. Every phrase and note the tutor gives comes from this page.</p>

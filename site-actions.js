@@ -9,6 +9,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.getStudyState());
     actions.register(SiteActions.findPhrases());
+    actions.register(SiteActions.cuePhrase());
     actions.register(SiteActions.savePhrase());
     actions.register(SiteActions.removePhrase());
     actions.register(SiteActions.startQuiz());
@@ -23,7 +24,7 @@ class SiteActions {
   static getStudyState() {
     return {
       name: "get_study_state",
-      description: "Read this page now: today's date, the situations with their ids, the visitor's deck, their progress, the open quiz card (question only), the last graded answer, the record's version, and the page's facts (how grading works, what is stored, what the site covers, links). It holds no phrases: use website_find_phrases for those. Call it before answering about the deck, progress or the quiz, and again in each turn that needs it: the visitor can also use the page.",
+      description: "Read this page now: today's date, the situations with their ids, the visitor's deck (without the Japanese of the phrase an open quiz card asks for), their progress, the open quiz card (question only), the last graded answer, the record's version, and the page's facts (how grading works, what is stored, what the site covers, links). It holds no phrases: use website_find_phrases for those. Call it before answering about the deck, progress or the quiz, and again in each turn that needs it: the visitor can also use the page.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -44,6 +45,23 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.findPhrases(args),
+    };
+  }
+
+  static cuePhrase() {
+    return {
+      name: "cue_phrase",
+      description: "Let the visitor hear one catalog phrase: the page shows Listen and Slowly buttons for it at the top of the screen. Nothing plays until the visitor presses one, so ask them to press it and never say that it played. Their own device's Japanese voice reads the checked text. It is not a recording. Call it only when the visitor asks to hear a phrase, with an id from website_find_phrases. It returns the cued phrase, or ok false with a reason. It refuses the open quiz card, because hearing it would give the answer away. It changes no record, and it cannot hear the visitor or judge pronunciation.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id"],
+        properties: {
+          id: SiteActions.phraseId("Phrase id from website_find_phrases."),
+        },
+      },
+      execute: (args) => App.page.cuePhrase(args),
     };
   }
 

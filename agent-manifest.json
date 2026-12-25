@@ -5,7 +5,7 @@
       "name": "hitokoto",
       "front_man": "hitokoto_tutor",
       "hocon": "./hitokoto.network.json",
-      "description": "Ask for the Japanese phrase you need, save it to your deck, and get quizzed on it.",
+      "description": "Ask for the Japanese phrase you need, hear it, save it to your deck, and get quizzed on it.",
       "tags": [
         "agentified-website",
         "japanese",
@@ -76,6 +76,7 @@
     "agentTools": [
       "get_study_state",
       "find_phrases",
+      "cue_phrase",
       "save_phrase",
       "unsave_phrase",
       "start_quiz",

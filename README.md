@@ -3,12 +3,13 @@
 **The Japanese you need, the moment you need it.**
 
 Hitokoto (一言, "one word") is a small study site for travelers in Japan: 48 polite, everyday
-phrases sorted by situation, a personal deck, and a quiz that grades what you type.
+phrases you can hear, sorted by situation, a personal deck, and a quiz that grades what you
+type.
 
 It is also an **open agentic website**, built to the
 [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP Profile. Its tutor is a
 two-agent network that runs in the visitor's browser, with the visitor's own model key, and acts
-only through the same functions the page's buttons call.
+only through functions of the page itself, the ones its buttons call.
 
 ## The idea: a language tutor that is not allowed to invent the language
 
@@ -36,6 +37,7 @@ check does not depend on the model behaving.
 | --- | --- | --- |
 | `get_study_state` | read | Deck, progress, the open quiz card and the page's stated limits |
 | `find_phrases` | read | Search the catalog by situation or words |
+| `cue_phrase` | write | Put a phrase in the page's player, for the visitor to play |
 | `save_phrase` | write | Add a phrase to the deck |
 | `unsave_phrase` | write | Take a phrase out of the deck (its answer history stays) |
 | `start_quiz` | write | Open a card from the deck, a situation or everything |
@@ -53,12 +55,54 @@ check does not depend on the model behaving.
   origin, so a travel, food or lodging site's assistant can ask for the right phrase. The
   network's peer policy is closed: Hitokoto does not call out to other sites.
 
+## Hearing a phrase
+
+Every phrase card has **Listen** and **Slowly** buttons. They hand the phrase to the Japanese voice
+the visitor's device already has, through the browser's speech API. Hitokoto ships no
+recordings, so it stays a small static site, and the page says so. Two things about that voice
+needed care.
+
+**A voice misreads some written Japanese.** Given the phrase as it is written on the page, all
+five Japanese voices measured read three of the 48 phrases wrongly:
+
+| Written | The voices said | The phrase is |
+| --- | --- | --- |
+| 何番線ですか | nani-bansen desu ka | nan-bansen desu ka |
+| 袋はいりません | fukuro hairimasen, "the bag does not go in" | fukuro wa irimasen |
+| 別々に包んでください | betsubetsu ni kurunde kudasai | betsubetsu ni tsutsunde kudasai |
+
+So a phrase may carry a `say` text: the same words, written so that a voice reads them as the
+romaji says, such as なん番線 for 何番線. The page shows the phrase and hands the voice the `say`
+text. Five phrases carry one: the three above, and two written that way as a precaution.
+
+`tools/voice-check/check.mjs` measures this instead of trusting it. For each phrase it asks
+each Japanese voice on a Windows PC to read three texts into memory, playing nothing: katakana
+made from the romaji, the voice text, and the phrase as written. It then compares the sounds
+the speech engine reports. With the voice texts, **48 of 48 phrases read as their romaji on all
+five voices**: the four a browser lists on that PC, and the older desktop voice. The result is
+in `tools/voice-check/windows-voices.json`, and a test fails when a phrase changes without
+being measured again.
+
+**The tutor cannot make a device talk.** Its `cue_phrase` action puts a phrase in a player
+under the page's top bar, with its own Listen and Slowly buttons. Sound starts only when the
+visitor presses one. So no model can play audio on someone's device: only a press on a button
+does. Phone browsers require the same thing: sound may start only from a tap.
+The tutor is told that nothing has played and that it cannot hear, and it is refused the open
+quiz card, whose answer is hidden. Hearing the phrase again, or slowly, costs no model request.
+
+When a device cannot play, the page says why in plain words: no speech engine, no Japanese
+voice, sound not allowed, or an online voice out of reach.
+
 ## Privacy
 
 There are no accounts and no server. The deck and the answers live in the browser's
 `localStorage`. If the visitor uses the tutor, their messages and the page data it reads go to
 the model provider they chose, and to nobody else. The key they enter is stored in their
 browser and sent only to that provider.
+
+Listen hands the browser's voice the phrase's text and nothing else. Hitokoto picks a voice on
+the device when there is one. On a device whose only Japanese voice is an online one, the
+browser sends that text to its voice service.
 
 ## Run it
 
@@ -82,6 +126,9 @@ node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080
 # tests (Node 22 or later)
 node --test "tests/*.test.mjs"
 
+# measure how this PC's Japanese voices read each phrase (Windows only; plays nothing)
+node tools/voice-check/check.mjs
+
 # conformance
 node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only
 ```
@@ -93,18 +140,26 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 | `js/phrases.js` | The catalog: 48 phrases in 6 situations |
 | `js/study.js` | The rules: search, deck, quiz, grading, erase. No DOM |
 | `js/guard.js` | The page's check on tutor replies |
+| `js/voice.js` | The page's voice: picks a Japanese voice on the device, and says why when it cannot play |
 | `script.js` | The page. Buttons and agent actions call the same methods |
-| `site-actions.js` | The seven actions registered for the agents |
+| `site-actions.js` | The eight actions registered for the agents |
 | `hitokoto.hocon` | The agent network, as written |
 | `agent-manifest.json` | The site's manifest |
 | `bridge/` | What other sites may call |
+| `tools/voice-check/` | Measures how Windows voices read each phrase, and the stored result |
 | `runtime/` | The reference runtime, copied unchanged from agentic-web |
 | `hitokoto.network.json`, `agent-mcp.json`, `.well-known/` | Written by the build script |
 
 ## Limits
 
 - 48 phrases. It is a phrasebook for a trip, not a course.
-- Polite standard Japanese only. No audio.
+- Polite standard Japanese only.
+- Listen is the device's own voice, not a recording. The sound differs by device, and a device
+  with no Japanese voice cannot play. The reading check covers the sounds that Windows voices
+  say. It does not cover pitch accent, or the voices of other systems, and in seven phrases
+  the engine reports a few sounds (such as ji and sha) with one placeholder, so the check
+  cannot tell those apart.
+- The page cannot hear the visitor, so it does not judge pronunciation.
 - The catalog check works on kana and kanji. It cannot tell whether romaji in a reply is
   checked.
 - How well the tutor follows its instructions depends on the model the visitor picks.

@@ -271,6 +271,63 @@ a:focus-visible {
 .small { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
 .phrase button { align-self: flex-start; }
 
+/* Listen, Slowly and Save sit in one row under the phrase, and wrap on a narrow card. */
+.phrase-actions,
+.listen-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-result .listen-row { margin-top: 10px; }
+
+/* The voice bar hangs under the page's top bar, so it stays in view wherever the visitor
+   is, away from the chat box at the bottom. While the player is filled, a section reached
+   from the menu stops lower, so its heading is not under the player. It holds two things. The
+   player holds the phrase the tutor set up, with its own Listen and Slowly buttons:
+   sound starts only when the visitor presses one. The voice line says which phrase is
+   playing and with which device voice, or why it cannot play. The bar takes no room in
+   the page, so nothing moves when a line appears. */
+body:has(.voice-cue:not(:empty)) section[id] { scroll-margin-top: 190px; }
+
+.voice-bar {
+  position: absolute;
+  top: 100%;
+  left: clamp(16px, 4vw, 40px);
+  right: clamp(16px, 4vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 8px;
+  /* The bar itself takes no presses, so the page under its empty part stays usable. */
+  pointer-events: none;
+}
+
+.voice-status,
+.voice-cue {
+  max-width: min(100%, 460px);
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  box-shadow: 0 6px 20px rgba(29, 36, 51, 0.25);
+  pointer-events: auto;
+}
+
+.voice-status { background: var(--ink); color: #fff; cursor: pointer; }
+.voice-status.problem { background: var(--red); }
+
+.voice-cue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  border: 1px solid var(--indigo);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.cue-name { font-weight: 600; }
+.cue-buttons { display: inline-flex; gap: 8px; }
+.voice-status:empty,
+.voice-cue:empty { display: none; }
+
 .two {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

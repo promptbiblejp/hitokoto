@@ -4,15 +4,21 @@
 import { PHRASES, SITUATIONS } from "./js/phrases.js";
 import { ReplyGuard } from "./js/guard.js";
 import { Study } from "./js/study.js";
+import { Voice } from "./js/voice.js";
 
 export class App {
   /** The one page object. site-actions.js and site.js use it. */
   static page = null;
+  /** How long the voice line keeps a reason on show. 0 keeps it until the next press. */
+  static PROBLEM_MS = 9000;
 
-  constructor(doc, storage, clock) {
+  constructor(doc, storage, clock, voice) {
     this.doc = doc;
     this.study = new Study(storage, clock);
     this.view = { situation: SITUATIONS[0].id, query: "" };
+    // Without a browser's speech engine, the voice refuses and says why.
+    this.voice = voice || new Voice(null, null);
+    this.voiceNote = 0;
   }
 
   static start() {
@@ -22,7 +28,13 @@ export class App {
     } catch (error) {
       storage = null;
     }
-    App.page = new App(document, storage);
+    let voice = null;
+    try {
+      voice = new Voice(window.speechSynthesis, window.SpeechSynthesisUtterance);
+    } catch (error) {
+      voice = null;
+    }
+    App.page = new App(document, storage, undefined, voice);
     App.page.bind();
     App.page.render();
     return App.page;
@@ -84,6 +96,10 @@ export class App {
     if (!result.ok) {
       return result;
     }
+    if (input && input.situation) {
+      // Where an emptied search box goes back to.
+      this.lastSituation = input.situation;
+    }
     this.view = {
       situation: (input && input.situation) || null,
       query: ((input && input.query) || "").trim(),
@@ -97,6 +113,8 @@ export class App {
     const result = this.study.addToDeck(id);
     if (result.ok) {
       this.clearMessage("search-message");
+      // "Your deck and progress were erased." is no longer true of the deck.
+      this.clearMessage("reset-message");
       this.renderPhrases();
       this.renderDeck();
     }
@@ -116,9 +134,14 @@ export class App {
   startQuiz(input) {
     const result = this.study.startQuiz(input);
     if (result.ok) {
+      // The player may show the very phrase the new card asks for.
+      this.clearCue();
       this.clearMessage("quiz-message");
       this.el("quiz-from").value = result.quiz.from;
       this.renderQuiz();
+      // The deck, which sits beside the card, hides the phrase the card asks for. The
+      // Phrases panel does not: it is the phrasebook, and the visitor chooses to open it.
+      this.renderDeck();
     }
     return result;
   }
@@ -144,6 +167,48 @@ export class App {
     return result;
   }
 
+  /**
+   * Read a phrase aloud with the device's own Japanese voice, and say so in the page's
+   * voice line while it plays. Every Listen button ends up here, and only a press on one
+   * does: the tutor cannot call it. It changes no record. Sound starts a moment after
+   * the call, so this returns a promise of the receipt.
+   *
+   * :param input: {id, slow?}.
+   */
+  sayPhrase(input) {
+    const phrase = Study.phrase(input && input.id);
+    if (!phrase) {
+      return Promise.resolve({ ok: false, field: "id", reason: "No phrase has that id." });
+    }
+    const slow = Boolean(input.slow);
+    return this.voice.speak(Study.spokenText(phrase), { slow }).then((result) => {
+      if (!result.ok) {
+        return result;
+      }
+      const note = this.showVoice(`Playing “${phrase.romaji}”${slow ? " slowly" : ""} · ${result.voice}`, false);
+      result.finished.then(() => this.clearVoice(note));
+      return { ok: true, played: { id: phrase.id, romaji: phrase.romaji, speed: result.speed } };
+    });
+  }
+
+  /**
+   * The tutor's way to let the visitor hear a phrase: put it in the page's player, a
+   * line with its own Listen and Slowly buttons. Nothing plays until the visitor presses
+   * one, so no tutor and no program can make a device talk. It refuses the open quiz
+   * card, whose answer is hidden. It changes no record.
+   *
+   * :param input: {id}.
+   */
+  cuePhrase(input) {
+    const check = this.study.checkTutorMayCue(input && input.id);
+    if (!check.ok) {
+      return check;
+    }
+    const phrase = Study.phrase(input.id);
+    this.showCue(phrase);
+    return { ok: true, cued: { id: phrase.id, romaji: phrase.romaji }, note: Study.CUE_NOTE };
+  }
+
   // ---- Drawing -----------------------------------------------------------------------
 
   clearMessage(id) {
@@ -151,6 +216,65 @@ export class App {
     if (element) {
       element.textContent = "";
     }
+  }
+
+  /**
+   * Put a line in the page's voice line: what is playing, or why it cannot play.
+   *
+   * :return: The line's number, for clearVoice.
+   */
+  showVoice(text, problem) {
+    this.voiceNote += 1;
+    const line = this.el("voice-status");
+    if (line) {
+      line.textContent = text;
+      line.className = problem ? "voice-status problem" : "voice-status";
+    }
+    return this.voiceNote;
+  }
+
+  /** Empty the voice line, unless a newer line has replaced the one given. */
+  clearVoice(note) {
+    const line = this.el("voice-status");
+    if (line && note === this.voiceNote) {
+      line.textContent = "";
+    }
+  }
+
+  /** Fill the page's player with one phrase: its name, Listen, Slowly and Close. */
+  showCue(phrase) {
+    const cue = this.el("voice-cue");
+    if (!cue) {
+      return;
+    }
+    const close = this.make("button", "ghost small", "Close");
+    close.type = "button";
+    close.dataset.closeCue = "true";
+    close.setAttribute("aria-label", "Close the phrase from the tutor");
+    // The three buttons wrap to the next line together, under a long phrase.
+    const buttons = this.make("span", "cue-buttons");
+    buttons.append(this.listenButton(phrase, false, true), this.listenButton(phrase, true, true), close);
+    cue.replaceChildren(this.make("span", "cue-name", `Hear “${phrase.romaji}”`), buttons);
+  }
+
+  /** Empty the page's player. */
+  clearCue() {
+    const cue = this.el("voice-cue");
+    if (cue) {
+      cue.replaceChildren();
+    }
+  }
+
+  /** A Listen button for a phrase. bind() finds it by data-speak. */
+  listenButton(phrase, slow, small) {
+    const button = this.make("button", small ? "ghost small" : "ghost", slow ? "Slowly" : "Listen");
+    button.type = "button";
+    button.dataset.speak = phrase.id;
+    if (slow) {
+      button.dataset.slow = "true";
+    }
+    button.setAttribute("aria-label", `${slow ? "Listen slowly to" : "Listen to"} ${phrase.romaji}`);
+    return button;
   }
 
   make(tag, className, text) {
@@ -219,7 +343,9 @@ export class App {
     button.type = "button";
     button.dataset.deckToggle = phrase.id;
     button.setAttribute("aria-label", `${phrase.inDeck ? "Remove" : "Save"} ${phrase.romaji}`);
-    item.append(text, button);
+    const actions = this.make("div", "phrase-actions");
+    actions.append(this.listenButton(phrase, false, false), this.listenButton(phrase, true, false), button);
+    item.append(text, actions);
     return item;
   }
 
@@ -249,6 +375,9 @@ export class App {
       const answer = state.lastAnswer;
       const japanese = this.make("p", "jp", answer.correctAnswer.japanese);
       japanese.lang = "ja";
+      // The card is graded, so hearing the answer gives nothing away.
+      const listen = this.make("p", "listen-row");
+      listen.append(this.listenButton(answer.correctAnswer, false, true), this.listenButton(answer.correctAnswer, true, true));
       result.className = `quiz-result ${answer.verdict}`;
       result.replaceChildren(
         this.make("p", "verdict", answer.verdictText),
@@ -257,6 +386,7 @@ export class App {
         this.make("p", "romaji", answer.correctAnswer.romaji),
         this.make("p", "meaning", answer.correctAnswer.meaning),
         this.make("p", "note", answer.correctAnswer.note),
+        listen,
         this.make("p", "tally", `This phrase: ${answer.correctOnThisPhrase} correct of ${answer.triesOnThisPhrase}.`),
       );
     } else {
@@ -270,6 +400,13 @@ export class App {
     this.el("deck-list").replaceChildren(...state.deck.map((entry) => {
       const item = this.make("li", "deck-item");
       const text = this.make("div", "deck-text");
+      if (entry.hidden) {
+        // The open quiz card asks for this phrase: no Japanese, no romaji and no Listen.
+        text.append(this.make("span", "meaning", entry.meaning), this.make("span", "romaji", entry.hidden));
+        const count = this.make("span", "tally", entry.tries ? `${entry.correct}/${entry.tries}` : "new");
+        item.append(text, count);
+        return item;
+      }
       const japanese = this.make("span", "jp", entry.japanese);
       japanese.lang = "ja";
       text.append(japanese, this.make("span", "romaji", entry.romaji), this.make("span", "meaning", entry.meaning));
@@ -278,7 +415,7 @@ export class App {
       button.type = "button";
       button.dataset.deckToggle = entry.id;
       button.setAttribute("aria-label", `Remove ${entry.romaji}`);
-      item.append(text, tally, button);
+      item.append(text, tally, this.listenButton(entry, false, true), button);
       return item;
     }));
     const progress = state.progress;
@@ -302,7 +439,7 @@ export class App {
     });
     const search = () => {
       const query = this.el("search-input").value;
-      const result = this.showPhrases(query.trim() ? { query } : { situation: this.view.situation || SITUATIONS[0].id });
+      const result = this.showPhrases(query.trim() ? { query } : { situation: this.view.situation || this.lastSituation || SITUATIONS[0].id });
       if (!result.ok) {
         this.el("search-message").textContent = result.reason;
       }
@@ -326,6 +463,33 @@ export class App {
     };
     this.el("phrase-list").addEventListener("click", toggle);
     this.el("deck-list").addEventListener("click", toggle);
+    // Listen and Slowly, wherever they are: in a phrase card, the deck, a quiz result or
+    // the player the tutor filled. A reason the voice gives, such as a device with no
+    // Japanese voice, goes to the voice line.
+    const listen = (event) => {
+      const button = event.target.closest("[data-speak]");
+      if (!button) {
+        return;
+      }
+      this.sayPhrase({ id: button.dataset.speak, slow: button.dataset.slow === "true" }).then((result) => {
+        // A phrase replaced by a newer press is not a problem: the newer one has the line.
+        if (!result.ok && result.reason !== Voice.REPLACED) {
+          const note = this.showVoice(result.reason, true);
+          if (App.PROBLEM_MS > 0) {
+            setTimeout(() => this.clearVoice(note), App.PROBLEM_MS);
+          }
+        }
+      });
+    };
+    for (const id of ["phrase-list", "deck-list", "quiz-result", "voice-cue"]) {
+      this.el(id).addEventListener("click", listen);
+    }
+    this.el("voice-cue").addEventListener("click", (event) => {
+      if (event.target.closest("[data-close-cue]")) {
+        this.clearCue();
+      }
+    });
+    this.el("voice-status").addEventListener("click", () => this.clearVoice(this.voiceNote));
     this.el("quiz-start").addEventListener("submit", (event) => {
       event.preventDefault();
       const result = this.startQuiz({ from: this.el("quiz-from").value });
@@ -361,7 +525,10 @@ export class App {
       dialog.close();
       const result = this.resetProgress({ expectedVersion: Number(dialog.dataset.version) });
       if (!result.ok) {
-        this.el("reset-message").textContent = result.reason;
+        // The reason for a changed record is written for the tutor, so the visitor gets their own.
+        this.el("reset-message").textContent = result.reason === Study.CHANGED_REASON
+          ? "Your deck changed while this was open, so nothing was erased. Press Erase again to see what would go."
+          : result.reason;
       }
     });
   }
