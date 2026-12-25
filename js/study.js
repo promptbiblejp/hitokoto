@@ -9,6 +9,8 @@ export class Study {
   static NO_MATCH_GUIDANCE = "The catalog has no phrase for this. Tell the visitor Hitokoto has no checked phrase for it and name the situations it covers. Do not write, translate or suggest any Japanese of your own.";
   static catalogText = "";
   static AFTER_GRADING = "Show the visitor this verdict, the correct phrase with its romaji and its note now, then ask whether they want another card. Do not start a new card until they say so.";
+  static QUIZ_CARD_IS_HIDDEN = "That phrase is the open quiz card, so offering it to hear would give the answer away. Ask the visitor to answer the card first.";
+  static CUE_NOTE = "The page now shows Listen and Slowly buttons for this phrase at the top of the screen. Nothing plays until the visitor presses one, so ask them to press it and do not say that it played. Their own device reads the checked text: it is not a recording, and the page cannot hear the visitor.";
   static STORAGE_KEY = "hitokoto.v1";
   static MAX_RESULTS = 12;
   static MAX_QUERY = 60;
@@ -89,6 +91,32 @@ export class Study {
   }
 
   /**
+   * The text handed to the device's voice for a phrase: its "say" text when it has one,
+   * otherwise the phrase as written. It is never shown.
+   */
+  static spokenText(phrase) {
+    return phrase.say || phrase.jp;
+  }
+
+  /**
+   * The check for the tutor putting a phrase in the page's player. Changes nothing. The
+   * open quiz card is refused: hearing it would give the answer away. The page's own
+   * Listen buttons do not use this check, because the Phrases panel already shows every
+   * phrase.
+   *
+   * :param id: The phrase id.
+   */
+  checkTutorMayCue(id) {
+    if (!Study.phrase(id)) {
+      return { ok: false, field: "id", reason: "No phrase has that id." };
+    }
+    if (this.quiz && this.quiz.phraseId === id) {
+      return { ok: false, field: "id", reason: Study.QUIZ_CARD_IS_HIDDEN };
+    }
+    return { ok: true };
+  }
+
+  /**
    * Today's date, worked out from the clock each time, in both forms.
    */
   today() {
@@ -139,9 +167,14 @@ export class Study {
         about: situation.blurb,
         phrases: PHRASES.filter((phrase) => phrase.situation === situation.id).length,
       })),
+      // The phrase the open quiz card asks for is in the deck without its Japanese: the
+      // deck sits next to the card, and the tutor reads this state before it grades.
       deck: this.data.deck.map((id) => {
         const phrase = Study.phrase(id);
         const stat = this.data.stats[id] || { tries: 0, correct: 0 };
+        if (this.quiz && this.quiz.phraseId === id) {
+          return { id, japanese: null, romaji: null, meaning: phrase.en, tries: stat.tries, correct: stat.correct, hidden: Study.HIDDEN_NOTE };
+        }
         return { id, japanese: phrase.jp, romaji: phrase.romaji, meaning: phrase.en, tries: stat.tries, correct: stat.correct };
       }),
       progress: this.progress(),
@@ -243,6 +276,12 @@ export class Study {
     this.save();
     return { ok: true, removed: { id, romaji: phrase.romaji }, deckSize: this.data.deck.length, version: this.data.version };
   }
+
+  /** Why an erase is refused when the record is newer than the version it came with. */
+  static CHANGED_REASON = "The study record changed since it was read. Read the state again.";
+
+  /** What stands in for a phrase while the open quiz card asks for it. */
+  static HIDDEN_NOTE = "Hidden while the quiz asks for it.";
 
   /**
    * The quiz card as the visitor sees it: the meaning, never the answer.
@@ -399,7 +438,7 @@ export class Study {
       return { ok: false, field: "expectedVersion", reason: "Read the state first and pass its version." };
     }
     if (expected !== this.data.version) {
-      return { ok: false, field: "expectedVersion", reason: "The study record changed since it was read. Read the state again." };
+      return { ok: false, field: "expectedVersion", reason: Study.CHANGED_REASON };
     }
     const progress = this.progress();
     return { ok: true, wouldErase: { deckPhrases: this.data.deck.length, answersRecorded: progress.answersGiven, phrasesLearned: progress.phrasesLearned, bestStreak: this.data.bestStreak } };

@@ -1,6 +1,9 @@
 // The phrase catalog. Every fact the page and the assistant show about a phrase comes
 // from this file: the Japanese, its reading, the romaji, the meaning and the usage note.
 // Romaji is Hepburn without macrons: long vowels are written out (ou, uu, ee, oo).
+// A few phrases also have "say": the text handed to the device's voice, for a phrase whose
+// written form a speech engine can read in two ways. "say" is never shown, and it must read
+// exactly as the romaji does: tools/voice-check measures that on real voices.
 
 export const SITUATIONS = [
   { id: "greetings", name: "Greetings and thanks", blurb: "The words you use all day, every day." },
@@ -36,10 +39,10 @@ export const PHRASES = [
   { id: "ekidoko", situation: "train", jp: "駅はどこですか", kana: "えきはどこですか", romaji: "eki wa doko desu ka", en: "Where is the station?", note: "Swap eki for any place: toire (toilet), basutei (bus stop), deguchi (exit)." },
   { id: "kippu", situation: "train", jp: "切符を一枚ください", kana: "きっぷをいちまいください", romaji: "kippu o ichimai kudasai", en: "One ticket, please", note: "Mai counts flat things. Two tickets is nimai. Add the place first: Kyouto made (to Kyoto)." },
   { id: "ikimasuka", situation: "train", jp: "この電車は東京に行きますか", kana: "このでんしゃはとうきょうにいきますか", romaji: "kono densha wa toukyou ni ikimasu ka", en: "Does this train go to Tokyo?", note: "Swap Toukyou for your stop. For a bus, say kono basu." },
-  { id: "nanbansen", situation: "train", jp: "何番線ですか", kana: "なんばんせんですか", romaji: "nanbansen desu ka", en: "Which platform is it?", note: "The answer is a number plus bansen: ichi-bansen is platform 1." },
+  { id: "nanbansen", situation: "train", jp: "何番線ですか", kana: "なんばんせんですか", say: "なん番線ですか", romaji: "nanbansen desu ka", en: "Which platform is it?", note: "The answer is a number plus bansen: ichi-bansen is platform 1." },
   { id: "norikae", situation: "train", jp: "乗り換えはありますか", kana: "のりかえはありますか", romaji: "norikae wa arimasu ka", en: "Do I need to transfer?", note: "Norikae is a change of trains. No transfer is norikae nashi." },
   { id: "tsugi", situation: "train", jp: "次の駅はどこですか", kana: "つぎのえきはどこですか", romaji: "tsugi no eki wa doko desu ka", en: "What is the next station?", note: "Tsugi means next. Announcements say tsugi wa ... desu." },
-  { id: "orimasu", situation: "train", jp: "降ります", kana: "おります", romaji: "orimasu", en: "I'm getting off", note: "Say it with sumimasen on a crowded train and people make way." },
+  { id: "orimasu", situation: "train", jp: "降ります", kana: "おります", say: "おります", romaji: "orimasu", en: "I'm getting off", note: "Say it with sumimasen on a crowded train and people make way." },
   { id: "takushii", situation: "train", jp: "ここまでお願いします", kana: "ここまでおねがいします", romaji: "koko made onegaishimasu", en: "To this place, please (taxi)", note: "Show the driver the address or a map as you say it. Taxi doors open and close by themselves." },
 
   // Shopping
@@ -48,9 +51,9 @@ export const PHRASES = [
   { id: "shichaku", situation: "shopping", jp: "試着してもいいですか", kana: "しちゃくしてもいいですか", romaji: "shichaku shite mo ii desu ka", en: "May I try it on?", note: "Shoes come off before the fitting room in many shops." },
   { id: "ookii", situation: "shopping", jp: "もっと大きいのはありますか", kana: "もっとおおきいのはありますか", romaji: "motto ookii no wa arimasu ka", en: "Do you have a bigger one?", note: "Smaller is chiisai: motto chiisai no wa arimasu ka." },
   { id: "kaado", situation: "shopping", jp: "カードは使えますか", kana: "かーどはつかえますか", romaji: "kaado wa tsukaemasu ka", en: "Can I pay by card?", note: "Cash is genkin. Small shops and shrines may take cash only." },
-  { id: "fukuro", situation: "shopping", jp: "袋はいりません", kana: "ふくろはいりません", romaji: "fukuro wa irimasen", en: "I don't need a bag", note: "Shops charge a few yen for plastic bags. To ask for one: fukuro o kudasai." },
+  { id: "fukuro", situation: "shopping", jp: "袋はいりません", kana: "ふくろはいりません", say: "袋は要りません", romaji: "fukuro wa irimasen", en: "I don't need a bag", note: "Shops charge a few yen for plastic bags. To ask for one: fukuro o kudasai." },
   { id: "menzei", situation: "shopping", jp: "免税できますか", kana: "めんぜいできますか", romaji: "menzei dekimasu ka", en: "Can I buy this tax-free?", note: "Tax-free shops ask to see your passport at the register." },
-  { id: "betsubetsu", situation: "shopping", jp: "別々に包んでください", kana: "べつべつにつつんでください", romaji: "betsubetsu ni tsutsunde kudasai", en: "Please wrap them separately", note: "Useful for gifts. Gift wrapping is purezento you." },
+  { id: "betsubetsu", situation: "shopping", jp: "別々に包んでください", kana: "べつべつにつつんでください", say: "別々につつんでください", romaji: "betsubetsu ni tsutsunde kudasai", en: "Please wrap them separately", note: "Useful for gifts. Gift wrapping is purezento you." },
 
   // Hotels and ryokan
   { id: "chekkuin", situation: "lodging", jp: "チェックインをお願いします", kana: "ちぇっくいんをおねがいします", romaji: "chekkuin o onegaishimasu", en: "I'd like to check in", note: "Staff will ask for your name (onamae) and passport (pasupooto)." },
@@ -58,7 +61,7 @@ export const PHRASES = [
   { id: "nimotsu", situation: "lodging", jp: "荷物を預かってもらえますか", kana: "にもつをあずかってもらえますか", romaji: "nimotsu o azukatte moraemasu ka", en: "Could you keep my luggage?", note: "Most hotels hold bags before check-in and after check-out for free." },
   { id: "choushoku", situation: "lodging", jp: "朝食は何時ですか", kana: "ちょうしょくはなんじですか", romaji: "choushoku wa nanji desu ka", en: "What time is breakfast?", note: "Nanji means what time. Dinner is yuushoku." },
   { id: "ofuro", situation: "lodging", jp: "お風呂はどこですか", kana: "おふろはどこですか", romaji: "ofuro wa doko desu ka", en: "Where is the bath?", note: "In a shared bath, wash at the shower stools first. The tub is only for soaking." },
-  { id: "waifai", situation: "lodging", jp: "Wi-Fiのパスワードは何ですか", kana: "わいふぁいのぱすわーどはなんですか", romaji: "waifai no pasuwaado wa nan desu ka", en: "What is the Wi-Fi password?", note: "Wi-Fi is said waifai in Japanese." },
+  { id: "waifai", situation: "lodging", jp: "Wi-Fiのパスワードは何ですか", kana: "わいふぁいのぱすわーどはなんですか", say: "ワイファイのパスワードは何ですか", romaji: "waifai no pasuwaado wa nan desu ka", en: "What is the Wi-Fi password?", note: "Wi-Fi is said waifai in Japanese." },
   { id: "kagi", situation: "lodging", jp: "鍵をなくしました", kana: "かぎをなくしました", romaji: "kagi o nakushimashita", en: "I lost my key", note: "Nakushimashita works for anything lost: saifu (wallet), kippu (ticket)." },
   { id: "chekkuauto", situation: "lodging", jp: "チェックアウトは何時ですか", kana: "ちぇっくあうとはなんじですか", romaji: "chekkuauto wa nanji desu ka", en: "What time is check-out?", note: "Ten or eleven in the morning is common." },
 
