@@ -37,7 +37,23 @@ export class App {
     App.page = new App(document, storage, undefined, voice);
     App.page.bind();
     App.page.render();
+    // Another tab saved the study record: show it here too, so the two tabs agree.
+    try {
+      window.addEventListener("storage", (event) => {
+        if (event.key === Study.STORAGE_KEY || event.key === null) {
+          App.page.adoptOtherTab();
+        }
+      });
+    } catch (error) {
+      // No window: the page then simply does not hear other tabs.
+    }
     return App.page;
+  }
+
+  /** Take in what another tab saved, and draw the page again from it. */
+  adoptOtherTab() {
+    this.study.adopt();
+    this.render();
   }
 
   el(id) {
