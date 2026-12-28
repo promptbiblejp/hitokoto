@@ -12,7 +12,7 @@ export class Study {
   static QUIZ_CARD_IS_HIDDEN = "That phrase is the open quiz card, so offering it to hear would give the answer away. Ask the visitor to answer the card first.";
   static CUE_NOTE = "The page now shows Listen and Slowly buttons for this phrase at the top of the screen. Nothing plays until the visitor presses one, so ask them to press it and do not say that it played. Their own device reads the checked text: it is not a recording, and the page cannot hear the visitor.";
   static STORAGE_KEY = "hitokoto.v1";
-  static MAX_RESULTS = 12;
+  static MAX_RESULTS = 20;
   static MAX_QUERY = 60;
   static MAX_ANSWER = 120;
 
@@ -63,6 +63,20 @@ export class Study {
       }
     } catch (error) {
       // Private browsing may refuse storage. The record then lasts until the tab closes.
+    }
+  }
+
+  /**
+   * Take in the record another tab of the same browser just saved. Without this, the
+   * next save here would write this tab's older copy over the other tab's work.
+   *
+   * The open quiz card stays, unless it came from the deck and its phrase has left it.
+   * The version moves, so an erase that was confirmed against the older record is refused.
+   */
+  adopt() {
+    this.data = Study.load(this.storage);
+    if (this.quiz && this.quiz.from === "deck" && !this.data.deck.includes(this.quiz.phraseId)) {
+      this.quiz = null;
     }
   }
 
@@ -197,20 +211,7 @@ export class Study {
     if (query.length > Study.MAX_QUERY) {
       return { ok: false, field: "query", reason: `Search for ${Study.MAX_QUERY} characters or fewer.` };
     }
-    const needle = Study.loose(query);
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = PHRASES.filter((phrase) => {
-      if (situation && phrase.situation !== situation) {
-        return false;
-      }
-      if (!query) {
-        return true;
-      }
-      const english = `${phrase.en} ${phrase.note}`.toLowerCase();
-      return words.every((word) => english.includes(word))
-        || phrase.jp.includes(query) || phrase.kana.includes(query)
-        || (needle.length >= 3 && Study.loose(phrase.romaji).includes(needle));
-    });
+    const matches = query ? Study.rank(query, situation) : PHRASES.filter((phrase) => !situation || phrase.situation === situation);
     const result = {
       ok: true,
       matches: matches.length,
@@ -221,6 +222,116 @@ export class Study {
       result.guidance = Study.NO_MATCH_GUIDANCE;
     }
     return result;
+  }
+
+  /**
+   * The phrases a query finds, best first. Measured against a public phrasebook's list of
+   * what travelers ask for (see tools/search-check): a visitor types a whole sentence, an
+   * assistant sends one or two words, and both must reach the same phrase.
+   *
+   * Japanese or romaji in the query finds the phrase that contains it. Otherwise the words
+   * that carry no meaning in a request (the, is, please, where...) are dropped, and a phrase
+   * matches when at least half of the remaining words are in its meaning or in another way
+   * of asking for it, or when all of them are in its meaning, its other wordings and its note.
+   * A situation moves that situation's phrases up. It does not hide the others: the toilet is
+   * under trains, and a visitor in a restaurant still needs it.
+   */
+  static rank(query, situation) {
+    const needle = Study.loose(query);
+    const written = PHRASES.filter((phrase) => phrase.jp.includes(query) || phrase.kana.includes(query)
+      || (needle.length >= 3 && Study.loose(phrase.romaji).includes(needle)));
+    const all = Study.words(query);
+    const words = Study.words(query, true);
+    const whole = all.join(" ");
+    const scored = [];
+    for (const phrase of PHRASES) {
+      if (written.includes(phrase)) {
+        continue;
+      }
+      const index = Study.searchIndex(phrase);
+      let score = 0;
+      if (words.length === 0) {
+        // Only filler words, such as "thank you" has none left: the whole query must be one of the wordings.
+        score = index.wordings.includes(whole) ? 3 : 0;
+      } else {
+        const strong = words.filter((word) => index.strong.some((own) => Study.sameWord(word, own))).length;
+        const weak = words.filter((word) => !index.strong.some((own) => Study.sameWord(word, own)) && index.weak.some((own) => Study.sameWord(word, own))).length;
+        // More than half of the words must be the phrase's own, or every word must be found.
+        // One shared word out of two ("call a doctor" and "call the police") is not a match.
+        if (strong > 0 && strong >= Math.ceil(words.length * 0.6) || strong + weak === words.length) {
+          score = (strong * 3 + weak) / words.length + (index.wordings.includes(whole) ? 2 : 0);
+        }
+      }
+      if (score > 0) {
+        scored.push({ phrase, score: score + (situation && phrase.situation === situation ? 0.5 : 0) });
+      }
+    }
+    scored.sort((one, other) => other.score - one.score);
+    const best = scored.length ? scored[0].score : 0;
+    // A phrase far below the best match is noise next to it, and so is any other phrase next
+    // to one that is asked for word for word ("how much" is not "thank you very much").
+    const exact = scored.filter((entry) => Study.searchIndex(entry.phrase).wordings.includes(whole));
+    const kept = exact.length ? exact : scored.filter((entry) => entry.score >= best * 0.6);
+    return [...written, ...kept.map((entry) => entry.phrase)];
+  }
+
+  static STOP_WORDS = new Set(("a an the i im id ill ive me my we our you your it its this that these those is are am be was were "
+    + "do does did dont can cant could may might will would shall should to of in on at for with by from and or but if so "
+    + "please have has had need want like get got there here some any one very too also just really "
+    + "what where when which who why how about yes no ok okay s t d ll ve re m").split(" "));
+
+  /**
+   * Lower-case words of a piece of English, without punctuation, each in its search form.
+   *
+   * :param meaningOnly: Leave out the filler words.
+   */
+  static words(text, meaningOnly = false) {
+    return String(text || "").toLowerCase().replace(/[’']/g, "")
+      // Words that are one thing whether written apart, joined or with a hyphen: check in is not the check.
+      .replace(/\b(check|wi|tax|duty)[\s-]+(in|out|fi|free)\b/g, "$1$2")
+      .replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
+      .filter((word) => !meaningOnly || !Study.STOP_WORDS.has(word)).map(Study.stem);
+  }
+
+  /** A word without its plural or verb ending: cards and card, tickets and ticket, looking and look. */
+  static stem(word) {
+    if (word.length > 5 && word.endsWith("ing")) {
+      return word.slice(0, -3);
+    }
+    if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) {
+      return word.slice(0, -1);
+    }
+    return word;
+  }
+
+  /** Whether two search words are the same word in two forms, such as allergy and allergic. */
+  static sameWord(one, other) {
+    if (one === other) {
+      return true;
+    }
+    const shorter = Math.min(one.length, other.length);
+    // A joined word is only itself: checkin is not a form of check.
+    if (shorter < 5 || Study.JOINED_WORDS.test(one) || Study.JOINED_WORDS.test(other)) {
+      return false;
+    }
+    let shared = 0;
+    while (shared < shorter && one[shared] === other[shared]) {
+      shared += 1;
+    }
+    return shared >= 5 && shared >= Math.max(one.length, other.length) - 3;
+  }
+
+  static JOINED_WORDS = /^(checkin|checkout|wifi|taxfree|dutyfree)$/;
+  static searchIndexes = new Map();
+
+  static searchIndex(phrase) {
+    if (!Study.searchIndexes.has(phrase.id)) {
+      const wordings = [phrase.en, ...phrase.en.split(/[/(]/), ...(phrase.ask || [])].map((text) => Study.words(text).join(" ")).filter(Boolean);
+      const strong = [...new Set([phrase.en, ...(phrase.ask || [])].flatMap((text) => Study.words(text, true)))];
+      const weak = [...new Set(Study.words(phrase.note, true))];
+      Study.searchIndexes.set(phrase.id, { wordings, strong, weak });
+    }
+    return Study.searchIndexes.get(phrase.id);
   }
 
   /**
