@@ -2,7 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Study } from "../js/study.js";
+import fs from "node:fs";
 import { PHRASES, SITUATIONS } from "../js/phrases.js";
+import { SearchCheck } from "../tools/search-check/check.mjs";
 
 class StudyRulesTest {
   static phrase(id) {
@@ -114,6 +116,81 @@ class StudyRulesTest {
     assert.equal(study.resetProgress({ expectedVersion: current }).ok, true);
     assert.equal(study.findPhrases({}).phrases.some((phrase) => phrase.inDeck), false);
   }
+
+  /** Two tabs share one store. What one saves, the other must not write over. */
+  static testOtherTabIsNotOverwritten() {
+    const store = new Map();
+    const storage = { getItem: (key) => (store.has(key) ? store.get(key) : null), setItem: (key, value) => store.set(key, String(value)) };
+    const first = new Study(storage);
+    const second = new Study(storage);
+    first.addToDeck(PHRASES[0].id);
+    // The browser tells the second tab; the page then calls adopt().
+    second.adopt();
+    second.addToDeck(PHRASES[1].id);
+    const saved = JSON.parse(store.get(Study.STORAGE_KEY));
+    assert.deepEqual(saved.deck, [PHRASES[0].id, PHRASES[1].id], "Both tabs' phrases are in the saved deck.");
+    assert.equal(saved.version, 2);
+  }
+
+  /** A deck quiz closes when the other tab removed its phrase; an erase confirmed earlier is refused. */
+  static testAdoptClosesAGoneDeckCard() {
+    const store = new Map();
+    const storage = { getItem: (key) => (store.has(key) ? store.get(key) : null), setItem: (key, value) => store.set(key, String(value)) };
+    const first = new Study(storage);
+    first.addToDeck(PHRASES[0].id);
+    const second = new Study(storage);
+    assert.equal(second.startQuiz({ from: "deck" }).ok, true);
+    const seen = second.getState().version;
+    first.removeFromDeck(PHRASES[0].id);
+    second.adopt();
+    assert.equal(second.getState().quiz, null, "The card's phrase is no longer in the deck.");
+    const stale = second.resetProgress({ expectedVersion: seen });
+    assert.equal(stale.ok, false);
+    assert.equal(stale.reason, Study.CHANGED_REASON);
+    // A quiz on a whole situation is not tied to the deck, so it stays.
+    assert.equal(second.startQuiz({ from: "all" }).ok, true);
+    first.addToDeck(PHRASES[2].id);
+    second.adopt();
+    assert.notEqual(second.getState().quiz, null);
+  }
+  /**
+   * The search, typed into as a visitor does, against what travelers ask for in a public
+   * phrasebook. The floor is what was measured: a change that finds fewer phrases, or shows
+   * phrases for more requests the catalog cannot answer, fails here.
+   */
+  static testSearchAgainstTravelerNeeds() {
+    const { rows, ...measured } = SearchCheck.measure();
+    assert.equal(measured.needs, 248);
+    assert.equal(measured.answerable, 131);
+    assert.ok(measured.found >= 130, `The search found ${measured.found} of 131 answerable needs. Missed: ${measured.missed.join(" | ")}`);
+    assert.ok(measured.foundFirst >= 126, `The right phrase came first for ${measured.foundFirst} of 131.`);
+    assert.ok(measured.somethingShown <= 19, `Phrases were shown for ${measured.somethingShown} of 117 needs the catalog has no phrase for.`);
+    // Every answer in the list is a phrase of this catalog.
+    for (const row of rows) {
+      for (const id of row.answer) {
+        assert.ok(StudyRulesTest.phrase(id), `Need ${row.n} names the phrase ${id}, which is not in the catalog.`);
+      }
+    }
+    // The stored result is this measurement: run tools/search-check/check.mjs after changing the search.
+    const stored = JSON.parse(fs.readFileSync(new URL("../tools/search-check/result.json", import.meta.url), "utf8"));
+    for (const key of ["needs", "answerable", "found", "foundFirst", "notInCatalog", "nothingShown", "somethingShown"]) {
+      assert.equal(stored[key], measured[key], `tools/search-check/result.json is out of date (${key}).`);
+    }
+    assert.deepEqual(stored.missed, measured.missed);
+  }
+
+  /** Another way of asking is for the search only: no card carries it. */
+  static testOtherWordingsStayInside() {
+    const study = new Study(null);
+    for (const phrase of PHRASES) {
+      assert.ok(Array.isArray(phrase.ask) && phrase.ask.length > 0, `${phrase.id} has no other wording.`);
+    }
+    const card = study.findPhrases({ query: "the check please" }).phrases[0];
+    assert.equal(card.id, "okaikei");
+    assert.equal(card.meaning, "The bill, please");
+    assert.equal("ask" in card, false);
+    assert.equal(JSON.stringify(study.getState()).includes("the check please"), false);
+  }
 }
 
 test("every phrase has a unique id, a known situation and all its fields", StudyRulesTest.testCatalogShape);
@@ -122,5 +199,9 @@ test("grading accepts common spellings and marks a missing long vowel as close",
 test("no phrase accepts another phrase's answer", StudyRulesTest.testNoCrossAccept);
 test("the catalog check passes catalog Japanese and flags anything else", StudyRulesTest.testCatalogCheck);
 test("search explains an empty result and refuses an unknown situation", StudyRulesTest.testSearch);
+test("the search finds what travelers ask for, measured on a public phrasebook", StudyRulesTest.testSearchAgainstTravelerNeeds);
+test("other wordings are for the search only and never reach a card", StudyRulesTest.testOtherWordingsStayInside);
 test("deck and quiz refuse bad ids, repeats and a second grading", StudyRulesTest.testDeckAndQuiz);
 test("erasing needs the current version", StudyRulesTest.testEraseNeedsCurrentVersion);
+test("a second tab takes in the first tab's save instead of writing over it", StudyRulesTest.testOtherTabIsNotOverwritten);
+test("taking in another tab's save closes a deck card that is gone and refuses a stale erase", StudyRulesTest.testAdoptClosesAGoneDeckCard);

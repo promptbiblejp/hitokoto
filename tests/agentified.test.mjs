@@ -409,7 +409,7 @@ class AgentifiedSiteTest {
     phrasesPractised: 2,
     phrasesLearned: 1,
     learnedRule: "A phrase counts as learned after 3 correct answers.",
-    phrasesTotal: 48,
+    phrasesTotal: 100,
     currentStreak: 0,
     bestStreak: 3,
   };
@@ -434,7 +434,7 @@ class AgentifiedSiteTest {
     phrasesPractised: 0,
     phrasesLearned: 0,
     learnedRule: "A phrase counts as learned after 3 correct answers.",
-    phrasesTotal: 48,
+    phrasesTotal: 100,
     currentStreak: 0,
     bestStreak: 0,
   };
@@ -855,9 +855,13 @@ class AgentifiedSiteTest {
     assert.equal(document.getElementById("deck-list").children.length, 1);
     assert.equal(AgentifiedSiteTest.phraseButton("deck-list", "okaikei").textContent, "Remove");
     assert.equal(AgentifiedSiteTest.phraseButton("phrase-list", "okaikei").textContent, "Saved ✓ (remove)");
-    await assert.rejects(dispatchToolCall(ctx, entry, {
+    // The schema does not list the ids (that would send the whole catalog with every model
+    // call), so the site itself refuses an id it does not have.
+    const unknown = await dispatchToolCall(ctx, entry, {
       id: "no-such-id",
-    }, null, []), /Invalid arguments/);
+    }, null, []);
+    assert.equal(unknown.result.ok, false);
+    assert.equal(unknown.result.reason, "No phrase has that id.");
     assert.deepEqual(await AgentifiedSiteTest.readState(registry), after);
   }
 
@@ -1329,7 +1333,7 @@ class AgentifiedSiteTest {
       "Answers",
       "0 correct of 0 (no answers yet)",
       "Learned",
-      "0 of 48 phrases",
+      "0 of 100 phrases",
       "Streak",
       "0 now, best 0",
     ]);
@@ -1830,37 +1834,37 @@ class AgentifiedSiteTest {
           id: "greetings",
           name: "Greetings and thanks",
           about: "The words you use all day, every day.",
-          phrases: 8,
+          phrases: 18,
         },
         {
           id: "restaurant",
           name: "Restaurants and cafes",
           about: "From walking in to paying the bill.",
-          phrases: 8,
+          phrases: 16,
         },
         {
           id: "train",
           name: "Trains and getting around",
           about: "Tickets, platforms and directions.",
-          phrases: 8,
+          phrases: 16,
         },
         {
           id: "shopping",
           name: "Shopping",
           about: "Prices, sizes and paying.",
-          phrases: 8,
+          phrases: 16,
         },
         {
           id: "lodging",
           name: "Hotels and ryokan",
           about: "Checking in, baths and luggage.",
-          phrases: 8,
+          phrases: 17,
         },
         {
           id: "help",
           name: "Trouble and emergencies",
           about: "When something goes wrong.",
-          phrases: 8,
+          phrases: 17,
         },
       ],
       deck: [],
@@ -1943,34 +1947,35 @@ class AgentifiedSiteTest {
 
   /**
    * The phrase search uses each filter: the situation, English words, kana, romaji, and
-   * both together. It shows 12 phrases at most, marks the phrases in the deck, and says
+   * both together. With words, the best match comes first and a situation only reorders. It shows 12 phrases at most, marks the phrases in the deck, and says
    * so when nothing matches.
    */
   static async testFindPhrasesFilters() {
     const session = await AgentifiedSiteTest.session(AgentifiedSiteTest.approve);
     await AgentifiedSiteTest.startOver(session.registry);
-    // With no filter: all 48 phrases match and the first 12 come back, in catalog order.
+    // With no filter: all 100 phrases match and the first 20 come back, in catalog order.
     const all = await AgentifiedSiteTest.accepted(session, "find_phrases", {});
-    assert.equal(all.matches, 48);
-    assert.equal(all.shown, 12);
-    assert.deepEqual(AgentifiedSiteTest.ids(all), ["ohayou", "konnichiwa", "konbanwa", "arigatou", "sumimasen", "onegaishimasu", "hajimemashite", "wakarimasen", "futari", "menyuu", "korewo", "osusume"]);
+    assert.equal(all.matches, 100);
+    assert.equal(all.shown, 20);
+    assert.deepEqual(AgentifiedSiteTest.ids(all), ["ohayou", "konnichiwa", "konbanwa", "arigatou", "sumimasen", "onegaishimasu", "hajimemashite", "wakarimasen", "sayounara", "douitashimashite", "hai", "kekkou", "daijoubu", "mouichido", "yukkuri", "onamae", "oyasumi", "korenani", "futari", "menyuu"]);
     assert.equal(all.guidance, undefined);
     // An empty query is the smallest one, and it filters nothing.
     assert.deepEqual(await AgentifiedSiteTest.accepted(session, "find_phrases", {query: ""}), all);
-    // Each situation has its own 8 phrases.
+    // Each situation lists all of its own phrases: the largest has 18, under the limit of 20.
     const bySituation = {
-      greetings: ["ohayou", "konnichiwa", "konbanwa", "arigatou", "sumimasen", "onegaishimasu", "hajimemashite", "wakarimasen"],
-      restaurant: ["futari", "menyuu", "korewo", "osusume", "omizu", "arerugii", "okaikei", "gochisousama"],
-      train: ["ekidoko", "kippu", "ikimasuka", "nanbansen", "norikae", "tsugi", "orimasu", "takushii"],
-      shopping: ["ikura", "miteiru", "shichaku", "ookii", "kaado", "fukuro", "menzei", "betsubetsu"],
-      lodging: ["chekkuin", "yoyaku", "nimotsu", "choushoku", "ofuro", "waifai", "kagi", "chekkuauto"],
-      help: ["tasukete", "kyuukyuusha", "keisatsu", "michini", "byouin", "itai", "saifu", "eigo"],
+      greetings: ["ohayou", "konnichiwa", "konbanwa", "arigatou", "sumimasen", "onegaishimasu", "hajimemashite", "wakarimasen", "sayounara", "douitashimashite", "hai", "kekkou", "daijoubu", "mouichido", "yukkuri", "onamae", "oyasumi", "korenani"],
+      restaurant: ["futari", "menyuu", "korewo", "osusume", "omizu", "arerugii", "okaikei", "gochisousama", "bejitarian", "taberaremasen", "haitteimasuka", "biiru", "mouhitotsu", "osake", "oishikatta", "kanpai"],
+      train: ["ekidoko", "kippu", "ikimasuka", "nanbansen", "norikae", "tsugi", "orimasu", "takushii", "madeikura", "nanjidemasu", "dokoyuki", "douikeba", "tooi", "chizu", "takushiiyonde", "tomete"],
+      shopping: ["ikura", "miteiru", "shichaku", "ookii", "kaado", "fukuro", "menzei", "betsubetsu", "yasui", "takai", "kasa", "saizu", "misete", "okuru", "ryougae", "konbini"],
+      lodging: ["chekkuin", "yoyaku", "nimotsu", "choushoku", "ofuro", "waifai", "kagi", "chekkuauto", "akibeya", "ippaku", "nihaku", "tsuki", "okoshite", "taoru", "souji", "kinko", "chekkuautoshimasu"],
+      help: ["tasukete", "kyuukyuusha", "keisatsu", "michini", "byouin", "itai", "saifu", "eigo", "kibun", "netsu", "kega", "isha", "kusuri", "yamete", "denwa", "eigohito", "taishikan"],
     };
     for (const [situation, ids] of Object.entries(bySituation)) {
       const found = await AgentifiedSiteTest.accepted(session, "find_phrases", {situation: situation});
       assert.deepEqual(AgentifiedSiteTest.ids(found), ids);
-      assert.equal(found.matches, 8);
-      assert.equal(found.shown, 8);
+      assert.equal(found.matches, ids.length);
+      assert.equal(found.shown, ids.length);
+      assert.ok(ids.length <= 20);
       for (const phrase of found.phrases) {
         assert.equal(phrase.situation, situation);
         assert.equal(phrase.inDeck, false);
@@ -1998,19 +2003,43 @@ class AgentifiedSiteTest {
     const cases = [
       // English, any letter case.
       [{query: "Platform"}, ["nanbansen"]],
-      // Every word must be in the meaning or the note: the key's note names a wallet too.
-      [{query: "lost wallet"}, ["kagi", "saifu"]],
-      // The situation and the query together.
+      // The phrase that says it comes first. The key's note names a wallet too, so it follows.
+      [{query: "lost wallet"}, ["saifu", "kagi"]],
+      // With a query, a situation moves its own phrases up and drops the weaker match next to them.
       [{situation: "help", query: "lost wallet"}, ["saifu"]],
-      [{situation: "lodging", query: "lost wallet"}, ["kagi"]],
-      // The same words find nothing in a situation that has no such phrase.
-      [{situation: "train", query: "lost wallet"}, []],
+      // It does not hide the phrase that says it: the wallet is under help, whatever situation was sent.
+      [{situation: "lodging", query: "lost wallet"}, ["saifu", "kagi"]],
+      [{situation: "train", query: "lost wallet"}, ["saifu", "kagi"]],
+      // A whole sentence, as a visitor types it: the words that carry no meaning do not count.
+      [{query: "Thank you very much!"}, ["arigatou"]],
+      [{query: "Do you accept credit cards?"}, ["kaado"]],
+      [{query: "I dropped my wallet."}, ["saifu"]],
+      [{query: "How do I get to the train station?"}, ["ekidoko"]],
+      // Another way of asking for the same phrase, and a word in two forms.
+      // "check" is the bill. "check in" and "check-in" are one word, however they are written.
+      [{query: "check"}, ["okaikei"]],
+      [{query: "I would like to check-in"}, ["chekkuin"]],
+      [{query: "check in"}, ["chekkuin"]],
+      [{query: "wi-fi"}, ["waifai"]],
+      [{query: "allergic"}, ["arerugii"]],
+      // The toilet is in the station phrase's note. An assistant that guessed the wrong situation still finds it.
+      [{situation: "help", query: "toilet"}, ["ekidoko"]],
+      [{situation: "restaurant", query: "excuse me"}, ["sumimasen"]],
+      // One shared word out of two is not a match, and neither is the start of a longer word.
+      [{query: "call a doctor"}, ["isha"]],
+      [{query: "rent a car"}, []],
+      [{query: "toothpaste"}, ["kasa"]],
+      [{query: "sunglasses"}, []],
+      [{situation: "help", query: "toothpaste"}, ["kasa"]],
+      // Only filler words: nothing, unless they are a way of asking for a phrase.
+      [{query: "what?"}, []],
+      [{query: "how much"}, ["ikura"]],
       // Japanese as written, and its reading in kana.
       [{query: "すみません"}, ["sumimasen"]],
       [{query: "おかいけい"}, ["okaikei"]],
       [{query: "お会計"}, ["okaikei"]],
       // Romaji, with spaces and capitals, and with a long vowel left out.
-      [{query: "Kono Densha"}, ["ikimasuka"]],
+      [{query: "Kono Densha"}, ["ikimasuka", "dokoyuki"]],
       [{query: "arigato gozaimasu"}, ["arigatou"]],
       // Spaces around the query do not count.
       [{query: "   bill   "}, ["okaikei"]],
@@ -2149,12 +2178,12 @@ class AgentifiedSiteTest {
     // Refusals. The message names the phrase by its romaji.
     await AgentifiedSiteTest.refused(session, "save_phrase", {id: "sumimasen"}, "\"sumimasen\" is already in the deck.");
     await AgentifiedSiteTest.refused(session, "save_phrase", {id: "ohayou"}, "\"ohayou gozaimasu\" is already in the deck.");
-    await AgentifiedSiteTest.invalid(session, "save_phrase", {id: "no-such-id"}, /Invalid arguments\.id/);
-    await AgentifiedSiteTest.invalid(session, "save_phrase", {id: "Sumimasen"}, /Invalid arguments\.id/);
-    await AgentifiedSiteTest.invalid(session, "save_phrase", {id: "すみません"}, /Invalid arguments\.id/);
+    await AgentifiedSiteTest.refused(session, "save_phrase", {id: "no-such-id"}, "No phrase has that id.");
+    await AgentifiedSiteTest.refused(session, "save_phrase", {id: "Sumimasen"}, "No phrase has that id.");
+    await AgentifiedSiteTest.refused(session, "save_phrase", {id: "すみません"}, "No phrase has that id.");
     await AgentifiedSiteTest.invalid(session, "save_phrase", {}, /Missing arguments\.id/);
     await AgentifiedSiteTest.invalid(session, "save_phrase", {id: "okaikei", quantity: 2}, /Unexpected arguments\.quantity/);
-    // The schema stops an unknown id first, so ask the operation itself too.
+    // Ask the operation itself too.
     const unchanged = await AgentifiedSiteTest.everything(session.registry);
     assert.deepEqual(App.page.addToDeck("no-such-id"), {
       ok: false,
@@ -2214,7 +2243,7 @@ class AgentifiedSiteTest {
     // Refusals.
     await AgentifiedSiteTest.refused(session, "unsave_phrase", {id: "sumimasen"}, "\"sumimasen\" is not in the deck.");
     await AgentifiedSiteTest.refused(session, "unsave_phrase", {id: "ohayou"}, "\"ohayou gozaimasu\" is not in the deck.");
-    await AgentifiedSiteTest.invalid(session, "unsave_phrase", {id: "no-such-id"}, /Invalid arguments\.id/);
+    await AgentifiedSiteTest.refused(session, "unsave_phrase", {id: "no-such-id"}, "No phrase has that id.");
     await AgentifiedSiteTest.invalid(session, "unsave_phrase", {}, /Missing arguments\.id/);
     const unchanged = await AgentifiedSiteTest.everything(session.registry);
     assert.deepEqual(App.page.removeFromDeck("no-such-id"), {
@@ -2504,7 +2533,7 @@ class AgentifiedSiteTest {
       "Answers",
       "1 correct of 1 (100%)",
       "Learned",
-      "0 of 48 phrases",
+      "0 of 100 phrases",
       "Streak",
       "1 now, best 1",
     ]);
@@ -2580,7 +2609,7 @@ class AgentifiedSiteTest {
       "Answers",
       "8 correct of 10 (80%)",
       "Learned",
-      "1 of 48 phrases",
+      "1 of 100 phrases",
       "Streak",
       "2 now, best 4",
     ]);
@@ -2612,14 +2641,14 @@ class AgentifiedSiteTest {
     // Another phrase's id, with that phrase's own right answer.
     await AgentifiedSiteTest.refused(session, "check_answer", {phraseId: "konnichiwa", answer: "konnichiwa"}, "That is not the quiz card on the page. Read the state for the current card.");
     // The arguments the other way round: the answer where the id goes.
-    await AgentifiedSiteTest.invalid(session, "check_answer", {phraseId: "ohayou gozaimasu", answer: "ohayou"}, /Invalid arguments\.phraseId/);
+    await AgentifiedSiteTest.refused(session, "check_answer", {phraseId: "ohayou gozaimasu", answer: "ohayou"}, "That is not the quiz card on the page. Read the state for the current card.");
     // Only spaces is no answer.
     await AgentifiedSiteTest.refused(session, "check_answer", {phraseId: "ohayou", answer: "   "}, "Type an answer first.");
     await AgentifiedSiteTest.invalid(session, "check_answer", {phraseId: "ohayou", answer: ""}, /Invalid arguments\.answer/);
     await AgentifiedSiteTest.invalid(session, "check_answer", {phraseId: "ohayou", answer: "a".repeat(121)}, /Invalid arguments\.answer/);
     await AgentifiedSiteTest.invalid(session, "check_answer", {phraseId: "ohayou"}, /Missing arguments\.answer/);
     await AgentifiedSiteTest.invalid(session, "check_answer", {answer: "ohayou gozaimasu"}, /Missing arguments\.phraseId/);
-    await AgentifiedSiteTest.invalid(session, "check_answer", {phraseId: "no-such-id", answer: "ohayou gozaimasu"}, /Invalid arguments\.phraseId/);
+    await AgentifiedSiteTest.refused(session, "check_answer", {phraseId: "no-such-id", answer: "ohayou gozaimasu"}, "That is not the quiz card on the page. Read the state for the current card.");
     await AgentifiedSiteTest.invalid(session, "check_answer", {phraseId: "ohayou", answer: "ohayou gozaimasu", hint: true}, /Unexpected arguments\.hint/);
     // The schema stops a long answer first, so ask the operation itself too.
     const unchanged = await AgentifiedSiteTest.everything(session.registry);
@@ -2997,8 +3026,8 @@ class AgentifiedSiteTest {
     const line = document.getElementById("voice-status");
     const buttons = ["Listen", "Slowly", "Close"];
     try {
-      await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "karaoke"}, /Invalid arguments\.id/);
-      await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "すみません"}, /Invalid arguments\.id/);
+      await AgentifiedSiteTest.refused(session, "cue_phrase", {id: "karaoke"}, "No phrase has that id.");
+      await AgentifiedSiteTest.refused(session, "cue_phrase", {id: "すみません"}, "No phrase has that id.");
       await AgentifiedSiteTest.invalid(session, "cue_phrase", {}, /Missing arguments\.id/);
       // The tutor has no argument that asks for sound: only the player's buttons play.
       await AgentifiedSiteTest.invalid(session, "cue_phrase", {id: "sumimasen", slow: true}, /Unexpected arguments\.slow/);

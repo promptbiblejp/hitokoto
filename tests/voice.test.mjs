@@ -455,7 +455,7 @@ class VoiceTest {
     for (const row of VoiceCheck.summary(result)) {
       assert.equal(row.sayMatches, PHRASES.length, `${row.voice} misreads ${row.sayMisread.join(", ")}.`);
       // The reason "say" exists: every measured voice misreads these three as written.
-      assert.deepEqual(row.writtenMisread, ["nanbansen", "fukuro", "betsubetsu"], `${row.voice} misreads other phrases as written than the README says.`);
+      assert.deepEqual(row.writtenMisread, ["nanbansen", "dokoyuki", "fukuro", "betsubetsu", "okoshite", "kusuri"], `${row.voice} misreads other phrases as written than the README says.`);
     }
     // The voices a browser lists are among the measured ones, and the file names no
     // person and no folder of the PC it was made on.
@@ -489,7 +489,7 @@ class VoiceTest {
    */
   static async testSayTexts() {
     const withSay = PHRASES.filter((phrase) => phrase.say !== undefined);
-    assert.deepEqual(withSay.map(VoiceTest.idOf), ["nanbansen", "orimasu", "fukuro", "betsubetsu", "waifai"]);
+    assert.deepEqual(withSay.map(VoiceTest.idOf), ["nanbansen", "orimasu", "dokoyuki", "fukuro", "betsubetsu", "waifai", "okoshite", "kusuri"]);
     for (const phrase of withSay) {
       assert.notEqual(phrase.say, phrase.jp, `${phrase.id} has a "say" equal to the phrase. Remove it.`);
       assert.equal(Study.spokenText(phrase), phrase.say);
