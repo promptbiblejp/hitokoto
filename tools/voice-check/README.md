@@ -44,18 +44,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/voice-check/windows-vo
 
 ## The stored result
 
-`windows-voices.json` is the measurement of 2026-12-25 on Windows 10.0.26200, with five voices:
+`windows-voices.json` is the measurement of 2026-12-28 on Windows 10.0.26300, with five voices:
 Ayumi, Haruka, Ichiro and Sayaka, which are the four a Chromium browser lists on that PC, and
 the older Haruka Desktop.
 
-- With the voice texts, 48 of 48 phrases read as their romaji on all five voices.
-- As written, all five voices misread the same three phrases:
+- With the voice texts, 100 of 100 phrases read as their romaji on all five voices.
+- As written, all five voices misread the same six phrases:
 
 | Phrase | Written | The voices said | The phrase is |
 | --- | --- | --- | --- |
 | `nanbansen` | 何番線ですか | nani-bansen desu ka | nan-bansen desu ka |
 | `fukuro` | 袋はいりません | fukuro hairimasen | fukuro wa irimasen |
 | `betsubetsu` | 別々に包んでください | betsubetsu ni kurunde kudasai | betsubetsu ni tsutsunde kudasai |
+| `dokoyuki` | この電車はどこ行きですか | ... doko iki desu ka | ... doko yuki desu ka |
+| `okoshite` | 七時に起こしてください | nanaji ni okoshite kudasai | shichiji ni okoshite kudasai |
+| `kusuri` | 風邪薬はありますか | kaze kusuri wa arimasu ka | kazegusuri wa arimasu ka |
 
 `tests/voice.test.mjs` holds the catalog to this file. It fails when the list of phrases, a
 romaji, a written form or a voice text differs from what was measured, and when a stored
