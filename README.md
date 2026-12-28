@@ -2,7 +2,7 @@
 
 **The Japanese you need, the moment you need it.**
 
-Hitokoto (一言, "one word") is a small study site for travelers in Japan: 48 polite, everyday
+Hitokoto (一言, "one word") is a small study site for travelers in Japan: 100 polite, everyday
 phrases you can hear, sorted by situation, a personal deck, and a quiz that grades what you
 type.
 
@@ -55,6 +55,86 @@ check does not depend on the model behaving.
   origin, so a travel, food or lodging site's assistant can ask for the right phrase. The
   network's peer policy is closed: Hitokoto does not call out to other sites.
 
+## Finding the phrase
+
+Everything above depends on one function. The tutor, another site's assistant and the page's
+own search box all reach the catalog through `find_phrases`, so a phrase the search cannot
+find is a phrase Hitokoto does not have. It was measured against what travelers ask for, and
+then rebuilt.
+
+**The measure.** The sentence entries of Wikivoyage's Japanese phrasebook: 248 things a
+traveler wants to say. Two labellers who never saw the search marked, for each, the catalog
+phrase a careful tutor would give, or none (245 of 248 the same). The catalog, 48 phrases
+at the time, answered 47 of them. Each was then asked three ways: typed into the search as it is, and through an
+assistant that sees only the tool's description and chooses the call, with a small model and
+a mid-size one.
+
+**What it found.** Typed as a sentence, the old search found 20 of the 47: "Thank you very
+much" found nothing, because every word had to appear in the phrase's meaning or note. An
+assistant did better by sending one word, and then lost the phrase by adding a situation:
+the toilet is under trains, and it looked under help. And for requests the catalog cannot
+answer, the description's own advice, "try the situation alone", made the small model fetch
+a list of unrelated phrases every time, seven on average.
+
+**What changed.** Filler words no longer count. A word matches in its other forms (cards,
+allergic). Each phrase carries a few other ways of asking for it, used by the search only and
+never shown. With a query, a situation moves its phrases up and hides nothing. One shared
+word out of two is not a match. The description no longer suggests listing a situation as a
+fallback.
+
+| Right phrase found | Before | After |
+| --- | --- | --- |
+| Wikivoyage, typed as is (47 answerable) | 20 | 45 |
+| Wikivoyage, assistant with a small model | 35 | 44 |
+| Wikivoyage, assistant with a mid-size model | 38 | 46 |
+| A second phrasebook, not seen while changing the search: typed as is (34 answerable) | 14 | 27 |
+
+The second list is a travel-phrase article by another publisher (76 lines scored). Its 27 of
+34 is the number to trust: the first list is the one the search was changed against. Reading
+its misses showed one more fault (check-in was read as the check) and three missing wordings;
+with those fixed it is 30 of 34 typed, and 32 and 34 through the two assistants.
+
+Last, the phrases returned were given to the small model to decide what to tell the
+traveler. Over both lists it handed over the right phrase for 71 of 81 answerable requests,
+up from 58. For the 243 requests the catalog cannot answer it still offered a phrase 14 times
+(12 before): close ones, such as "thank you for the meal" for "it was delicious". That number
+did not improve.
+
+**Then the catalog grew.** 47 of 248 was the larger problem: a search cannot find a phrase
+the site does not have. The requests with no answer were read, and 52 phrases were added for
+the ones that came up most: goodbye, please say it again, is breakfast included, I can't eat
+meat, how do I get to the airport, I don't feel well. Each new phrase went through the same
+voice measurement as the first 48. Both lists were labelled again against the 100 phrases.
+
+| | 48 phrases | 100 phrases |
+| --- | --- | --- |
+| Wikivoyage: requests the catalog answers | 47 of 248 | 131 of 248 |
+| Second phrasebook: requests the catalog answers | 34 of 76 | 63 of 76 |
+| A third phrasebook, read only after the 52 were chosen: answers | 34 of 49 | 42 of 49 |
+| The third phrasebook: right phrase found, typed as is | 25 of 34 | 38 of 42 |
+
+The third list (a language school's 50 travel phrases) is the fair one, because the new
+phrases were chosen by reading the first two. On the first two, typed as is, the search now
+finds 130 of 131 and 60 of 63.
+
+Handing over was measured again too. With 100 phrases the small model gave the traveler the
+right phrase for 187 of the 194 answerable requests in the first two lists. For the 130 the
+catalog cannot answer it still offered a phrase 18 times: near ones, such as "please stop" for
+"leave me alone", and "where is a convenience store" for an ATM. A larger catalog has more
+near phrases, and that number went up, not down.
+
+What is still missing is deliberate or out of reach for a phrasebook of this size: small
+talk, phone calls, hotel-room details, dealing with the police. The site says it has no
+checked phrase for those. Typed as is, it still shows some phrase for 19 of the 117
+Wikivoyage requests it cannot answer.
+
+The tools that take a phrase id no longer list every id in their definition. With 100
+phrases that list would have gone out four times with every model call; the site refuses an
+unknown id instead, and each call now sends about 13,900 characters, down from 15,900.
+
+`node tools/search-check/check.mjs` repeats the typed measurement in a second, and a test
+fails if a change finds fewer.
+
 ## Hearing a phrase
 
 Every phrase card has **Listen** and **Slowly** buttons. They hand the phrase to the Japanese voice
@@ -63,22 +143,25 @@ recordings, so it stays a small static site, and the page says so. Two things ab
 needed care.
 
 **A voice misreads some written Japanese.** Given the phrase as it is written on the page, all
-five Japanese voices measured read three of the 48 phrases wrongly:
+five Japanese voices measured read six of the 100 phrases wrongly:
 
 | Written | The voices said | The phrase is |
 | --- | --- | --- |
 | 何番線ですか | nani-bansen desu ka | nan-bansen desu ka |
 | 袋はいりません | fukuro hairimasen, "the bag does not go in" | fukuro wa irimasen |
 | 別々に包んでください | betsubetsu ni kurunde kudasai | betsubetsu ni tsutsunde kudasai |
+| この電車はどこ行きですか | ... doko iki desu ka | ... doko yuki desu ka |
+| 七時に起こしてください | nanaji ni okoshite kudasai | shichiji ni okoshite kudasai |
+| 風邪薬はありますか | kaze kusuri wa arimasu ka | kazegusuri wa arimasu ka |
 
 So a phrase may carry a `say` text: the same words, written so that a voice reads them as the
 romaji says, such as なん番線 for 何番線. The page shows the phrase and hands the voice the `say`
-text. Five phrases carry one: the three above, and two written that way as a precaution.
+text. Eight phrases carry one: the six above, and two written that way as a precaution.
 
 `tools/voice-check/check.mjs` measures this instead of trusting it. For each phrase it asks
 each Japanese voice on a Windows PC to read three texts into memory, playing nothing: katakana
 made from the romaji, the voice text, and the phrase as written. It then compares the sounds
-the speech engine reports. With the voice texts, **48 of 48 phrases read as their romaji on all
+the speech engine reports. With the voice texts, **100 of 100 phrases read as their romaji on all
 five voices**: the four a browser lists on that PC, and the older desktop voice. The result is
 in `tools/voice-check/windows-voices.json`, and a test fails when a phrase changes without
 being measured again.
@@ -126,6 +209,9 @@ node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080
 # tests (Node 22 or later)
 node --test "tests/*.test.mjs"
 
+# measure the search against what travelers ask for
+node tools/search-check/check.mjs
+
 # measure how this PC's Japanese voices read each phrase (Windows only; plays nothing)
 node tools/voice-check/check.mjs
 
@@ -137,7 +223,7 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 
 | Path | What it is |
 | --- | --- |
-| `js/phrases.js` | The catalog: 48 phrases in 6 situations |
+| `js/phrases.js` | The catalog: 100 phrases in 6 situations |
 | `js/study.js` | The rules: search, deck, quiz, grading, erase. No DOM |
 | `js/guard.js` | The page's check on tutor replies |
 | `js/voice.js` | The page's voice: picks a Japanese voice on the device, and says why when it cannot play |
@@ -146,13 +232,20 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 | `hitokoto.hocon` | The agent network, as written |
 | `agent-manifest.json` | The site's manifest |
 | `bridge/` | What other sites may call |
+| `tools/search-check/` | The traveler needs the search is measured against (from Wikivoyage, CC BY-SA 4.0), the check and its stored result |
 | `tools/voice-check/` | Measures how Windows voices read each phrase, and the stored result |
 | `runtime/` | The reference runtime, copied unchanged from agentic-web |
 | `hitokoto.network.json`, `agent-mcp.json`, `.well-known/` | Written by the build script |
 
 ## Limits
 
-- 48 phrases. It is a phrasebook for a trip, not a course.
+- 100 phrases. It is a phrasebook for a trip, not a course: they answer 131 of the 248 things
+  the Wikivoyage phrasebook lists. For the rest the site says it has no checked phrase.
+- The Japanese of the catalog was written by one person and then read once more by a model
+  acting as a proofreader, which led to changes in four phrases and fourteen notes. No second
+  human reader has reviewed it.
+- The assistants in the search measurement were stand-ins: Claude models given only the
+  tool's description. The site's own tutor was not run with a visitor's key for it.
 - Polite standard Japanese only.
 - Listen is the device's own voice, not a recording. The sound differs by device, and a device
   with no Japanese voice cannot play. The reading check covers the sounds that Windows voices
@@ -166,6 +259,6 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 
 ## License
 
-Apache-2.0. See `LICENSE`. The `runtime/` folder and the build tooling come from
+Apache-2.0. See `LICENSE`. `tools/search-check/wikivoyage-needs.json` is derived from Wikivoyage and is CC BY-SA 4.0. The `runtime/` folder and the build tooling come from
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), also
 Apache-2.0.

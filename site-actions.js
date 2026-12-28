@@ -18,7 +18,9 @@ class SiteActions {
   }
 
   static phraseId(description) {
-    return { type: "string", enum: App.page.catalogIds(), description };
+    // The ids are not listed here: every model call would carry the whole catalog four times.
+    // The site refuses an id that is not in the catalog.
+    return { type: "string", maxLength: 40, description };
   }
 
   static getStudyState() {
@@ -34,14 +36,14 @@ class SiteActions {
   static findPhrases() {
     return {
       name: "find_phrases",
-      description: "Search this site's phrase catalog and return up to 12 phrases, each with id, japanese, reading (kana), romaji, meaning and a usage note. Changes nothing. Give a situation, a query, or both. Call it before you give any Japanese: every Japanese word you write must come from its result. If nothing matches, try one broader query or the situation alone, then say the site has no phrase for that.",
+      description: "Search this site's phrase catalog and return up to 20 phrases, best match first, each with id, japanese, reading (kana), romaji, meaning and a usage note. Changes nothing. Call it before you give any Japanese: every Japanese word you write must come from its result. Send a query for what the visitor wants to say; a situation with it only reorders. A situation alone lists that situation: for when the visitor asks what the site has. Offer a phrase only when its meaning or note says what the visitor wants. If nothing matches, try one other word, then say the site has no phrase for that.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         properties: {
           situation: { type: "string", enum: App.page.situationIds(), description: "Where the visitor is: restaurant, train (also buses, taxis, directions), shopping, lodging (hotels, ryokan, baths), help (emergencies, lost things, health) or greetings (also thanks, apologies, meeting people)." },
-          query: { type: "string", maxLength: 60, description: "English words from the meaning or note, such as bill or platform, or romaji or kana of the phrase. One or two words work best." },
+          query: { type: "string", maxLength: 60, description: "What the visitor wants to say, in English: the key word or two, such as bill or platform, or their sentence. Or romaji or kana of the phrase." },
         },
       },
       execute: (args) => App.page.findPhrases(args),
