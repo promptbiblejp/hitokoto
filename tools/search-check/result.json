@@ -1,0 +1,1113 @@
+{
+ "needs": 248,
+ "answerable": 131,
+ "found": 130,
+ "foundFirst": 126,
+ "missed": [
+  "How do I get to the _____ embassy/consulate?"
+ ],
+ "notInCatalog": 117,
+ "nothingShown": 98,
+ "somethingShown": 19,
+ "shown": [
+  {
+   "n": 1,
+   "need": "Good afternoon.",
+   "found": [
+    "konnichiwa"
+   ]
+  },
+  {
+   "n": 5,
+   "need": "What's your name?",
+   "found": [
+    "onamae"
+   ]
+  },
+  {
+   "n": 6,
+   "need": "My name is ... .",
+   "found": [
+    "onamae",
+    "yoyaku"
+   ]
+  },
+  {
+   "n": 7,
+   "need": "Nice to meet you.",
+   "found": [
+    "hajimemashite"
+   ]
+  },
+  {
+   "n": 8,
+   "need": "Please.",
+   "found": [
+    "onegaishimasu"
+   ]
+  },
+  {
+   "n": 9,
+   "need": "This person is ... .",
+   "found": [
+    "ippaku"
+   ]
+  },
+  {
+   "n": 10,
+   "need": "Thank you very much.",
+   "found": [
+    "arigatou"
+   ]
+  },
+  {
+   "n": 11,
+   "need": "Thank you.",
+   "found": [
+    "arigatou"
+   ]
+  },
+  {
+   "n": 12,
+   "need": "Thanks.",
+   "found": [
+    "arigatou"
+   ]
+  },
+  {
+   "n": 13,
+   "need": "You're welcome.",
+   "found": [
+    "douitashimashite"
+   ]
+  },
+  {
+   "n": 14,
+   "need": "Excuse me.",
+   "found": [
+    "sumimasen"
+   ]
+  },
+  {
+   "n": 15,
+   "need": "I'm sorry.",
+   "found": [
+    "sumimasen"
+   ]
+  },
+  {
+   "n": 16,
+   "need": "Goodbye.",
+   "found": [
+    "sayounara"
+   ]
+  },
+  {
+   "n": 17,
+   "need": "I can't speak Japanese (very well).",
+   "found": [
+    "wakarimasen"
+   ]
+  },
+  {
+   "n": 18,
+   "need": "Do you speak Japanese?",
+   "found": [
+    "wakarimasen"
+   ]
+  },
+  {
+   "n": 19,
+   "need": "Yes, a little.",
+   "found": [
+    "takai",
+    "eigo"
+   ]
+  },
+  {
+   "n": 20,
+   "need": "Do you speak English?",
+   "found": [
+    "eigo"
+   ]
+  },
+  {
+   "n": 21,
+   "need": "Is there someone here who speaks English?",
+   "found": [
+    "eigohito"
+   ]
+  },
+  {
+   "n": 22,
+   "need": "Please speak slowly.",
+   "found": [
+    "yukkuri"
+   ]
+  },
+  {
+   "n": 23,
+   "need": "Please say it again.",
+   "found": [
+    "mouichido"
+   ]
+  },
+  {
+   "n": 24,
+   "need": "Please help!",
+   "found": [
+    "tasukete"
+   ]
+  },
+  {
+   "n": 26,
+   "need": "Good morning.",
+   "found": [
+    "ohayou"
+   ]
+  },
+  {
+   "n": 27,
+   "need": "Good evening.",
+   "found": [
+    "konbanwa"
+   ]
+  },
+  {
+   "n": 28,
+   "need": "Good night",
+   "found": [
+    "oyasumi"
+   ]
+  },
+  {
+   "n": 29,
+   "need": "I don't understand.",
+   "found": [
+    "wakarimasen"
+   ]
+  },
+  {
+   "n": 30,
+   "need": "I am not Japanese.",
+   "found": [
+    "wakarimasen"
+   ]
+  },
+  {
+   "n": 31,
+   "need": "Where is the toilet?",
+   "found": [
+    "ekidoko"
+   ]
+  },
+  {
+   "n": 39,
+   "need": "How much?",
+   "found": [
+    "ikura"
+   ]
+  },
+  {
+   "n": 41,
+   "need": "Leave me alone.",
+   "found": [
+    "yamete"
+   ]
+  },
+  {
+   "n": 42,
+   "need": "Don't touch me!",
+   "found": [
+    "yamete"
+   ]
+  },
+  {
+   "n": 43,
+   "need": "I'll call the police.",
+   "found": [
+    "keisatsu"
+   ]
+  },
+  {
+   "n": 44,
+   "need": "Police!",
+   "found": [
+    "keisatsu"
+   ]
+  },
+  {
+   "n": 46,
+   "need": "I need your help.",
+   "found": [
+    "tasukete"
+   ]
+  },
+  {
+   "n": 47,
+   "need": "It's an emergency.",
+   "found": [
+    "kyuukyuusha"
+   ]
+  },
+  {
+   "n": 48,
+   "need": "I'm lost.",
+   "found": [
+    "michini"
+   ]
+  },
+  {
+   "n": 49,
+   "need": "I lost my bag.",
+   "found": [
+    "saifu"
+   ]
+  },
+  {
+   "n": 50,
+   "need": "I dropped my wallet.",
+   "found": [
+    "saifu"
+   ]
+  },
+  {
+   "n": 51,
+   "need": "I'm sick.",
+   "found": [
+    "kibun"
+   ]
+  },
+  {
+   "n": 52,
+   "need": "I don't feel well.",
+   "found": [
+    "kibun"
+   ]
+  },
+  {
+   "n": 53,
+   "need": "I've been injured.",
+   "found": [
+    "kega"
+   ]
+  },
+  {
+   "n": 54,
+   "need": "Please call a doctor.",
+   "found": [
+    "isha"
+   ]
+  },
+  {
+   "n": 55,
+   "need": "Can I use your phone?",
+   "found": [
+    "denwa"
+   ]
+  },
+  {
+   "n": 56,
+   "need": "I need a doctor.",
+   "found": [
+    "isha"
+   ]
+  },
+  {
+   "n": 57,
+   "need": "Is there a doctor who can speak English?",
+   "found": [
+    "eigohito",
+    "eigo"
+   ]
+  },
+  {
+   "n": 58,
+   "need": "Please take me to a doctor.",
+   "found": [
+    "isha"
+   ]
+  },
+  {
+   "n": 60,
+   "need": "Please call an ambulance.",
+   "found": [
+    "kyuukyuusha"
+   ]
+  },
+  {
+   "n": 64,
+   "need": "Where is a pharmacy?",
+   "found": [
+    "konbini"
+   ]
+  },
+  {
+   "n": 65,
+   "need": "I'm allergic to ... .",
+   "found": [
+    "arerugii"
+   ]
+  },
+  {
+   "n": 66,
+   "need": "... hurts.",
+   "found": [
+    "itai",
+    "kega"
+   ]
+  },
+  {
+   "n": 67,
+   "need": "Feeling unwell.",
+   "found": [
+    "kibun"
+   ]
+  },
+  {
+   "n": 68,
+   "need": "Having a fever.",
+   "found": [
+    "netsu"
+   ]
+  },
+  {
+   "n": 69,
+   "need": "Coughing a lot.",
+   "found": [
+    "netsu"
+   ]
+  },
+  {
+   "n": 71,
+   "need": "Feeling nauseated.",
+   "found": [
+    "netsu"
+   ]
+  },
+  {
+   "n": 72,
+   "need": "Feeling dizzy.",
+   "found": [
+    "netsu"
+   ]
+  },
+  {
+   "n": 75,
+   "need": "Bleeding.",
+   "found": [
+    "kega"
+   ]
+  },
+  {
+   "n": 76,
+   "need": "Broken bone.",
+   "found": [
+    "kega"
+   ]
+  },
+  {
+   "n": 78,
+   "need": "Burned.",
+   "found": [
+    "kega"
+   ]
+  },
+  {
+   "n": 84,
+   "need": "How much is a ticket to _____?",
+   "found": [
+    "madeikura"
+   ]
+  },
+  {
+   "n": 85,
+   "need": "One ticket to _____, please.",
+   "found": [
+    "kippu",
+    "madeikura",
+    "kagi"
+   ]
+  },
+  {
+   "n": 86,
+   "need": "Where does this train/bus go?",
+   "found": [
+    "ikimasuka",
+    "dokoyuki",
+    "ekidoko",
+    "nanjidemasu",
+    "douikeba"
+   ]
+  },
+  {
+   "n": 87,
+   "need": "Where is the train/bus to _____?",
+   "found": [
+    "ekidoko",
+    "ikimasuka",
+    "nanjidemasu",
+    "dokoyuki"
+   ]
+  },
+  {
+   "n": 88,
+   "need": "Does this train/bus stop in _____?",
+   "found": [
+    "ekidoko",
+    "ikimasuka",
+    "nanjidemasu",
+    "dokoyuki"
+   ]
+  },
+  {
+   "n": 89,
+   "need": "When does the train/bus for _____ leave?",
+   "found": [
+    "nanjidemasu",
+    "ekidoko",
+    "ikimasuka",
+    "dokoyuki"
+   ]
+  },
+  {
+   "n": 90,
+   "need": "When will this train/bus arrive in _____?",
+   "found": [
+    "nanjidemasu",
+    "ekidoko",
+    "ikimasuka",
+    "dokoyuki"
+   ]
+  },
+  {
+   "n": 91,
+   "need": "How do I get to the train station?",
+   "found": [
+    "ekidoko"
+   ]
+  },
+  {
+   "n": 92,
+   "need": "How do I get to the bus station?",
+   "found": [
+    "douikeba"
+   ]
+  },
+  {
+   "n": 93,
+   "need": "How do I get to the airport?",
+   "found": [
+    "douikeba"
+   ]
+  },
+  {
+   "n": 94,
+   "need": "How do I get to downtown?",
+   "found": [
+    "douikeba"
+   ]
+  },
+  {
+   "n": 96,
+   "need": "How do I get to the _____ hotel?",
+   "found": [
+    "douikeba"
+   ]
+  },
+  {
+   "n": 97,
+   "need": "How do I get to the _____ embassy/consulate?",
+   "found": [
+    "taishikan"
+   ]
+  },
+  {
+   "n": 102,
+   "need": "Where is _____?",
+   "found": [
+    "ekidoko"
+   ]
+  },
+  {
+   "n": 103,
+   "need": "Is it far from here?",
+   "found": [
+    "tooi"
+   ]
+  },
+  {
+   "n": 104,
+   "need": "Please show me on the map.",
+   "found": [
+    "chizu"
+   ]
+  },
+  {
+   "n": 105,
+   "need": "Turn left.",
+   "found": [
+    "tomete"
+   ]
+  },
+  {
+   "n": 106,
+   "need": "Turn right.",
+   "found": [
+    "tomete"
+   ]
+  },
+  {
+   "n": 108,
+   "need": "Taxi!",
+   "found": [
+    "takushii"
+   ]
+  },
+  {
+   "n": 109,
+   "need": "Take me to _____, please.",
+   "found": [
+    "korewo",
+    "takushii",
+    "kaado",
+    "isha"
+   ]
+  },
+  {
+   "n": 110,
+   "need": "How much does it cost to get to _____?",
+   "found": [
+    "madeikura"
+   ]
+  },
+  {
+   "n": 111,
+   "need": "Take me there, please.",
+   "found": [
+    "korewo",
+    "takushii",
+    "kaado",
+    "isha"
+   ]
+  },
+  {
+   "n": 112,
+   "need": "Do you have any rooms available?",
+   "found": [
+    "akibeya"
+   ]
+  },
+  {
+   "n": 113,
+   "need": "How much is a room for one person/two people?",
+   "found": [
+    "ippaku"
+   ]
+  },
+  {
+   "n": 121,
+   "need": "Do you have anything bigger?",
+   "found": [
+    "ookii"
+   ]
+  },
+  {
+   "n": 123,
+   "need": "Do you have anything cheaper?",
+   "found": [
+    "yasui"
+   ]
+  },
+  {
+   "n": 124,
+   "need": "OK, I'll take it.",
+   "found": [
+    "korewo",
+    "takushii",
+    "kaado",
+    "isha"
+   ]
+  },
+  {
+   "n": 125,
+   "need": "I will stay for _____ night(s).",
+   "found": [
+    "nihaku"
+   ]
+  },
+  {
+   "n": 127,
+   "need": "Do you have a safe?",
+   "found": [
+    "kinko"
+   ]
+  },
+  {
+   "n": 128,
+   "need": "Do you have lockers?",
+   "found": [
+    "kinko"
+   ]
+  },
+  {
+   "n": 129,
+   "need": "Is breakfast/supper included?",
+   "found": [
+    "tsuki"
+   ]
+  },
+  {
+   "n": 130,
+   "need": "What time is breakfast/supper?",
+   "found": [
+    "choushoku",
+    "tsuki"
+   ]
+  },
+  {
+   "n": 131,
+   "need": "Please clean my room.",
+   "found": [
+    "souji"
+   ]
+  },
+  {
+   "n": 132,
+   "need": "Please wake me at _____.",
+   "found": [
+    "okoshite"
+   ]
+  },
+  {
+   "n": 133,
+   "need": "I want to check out.",
+   "found": [
+    "chekkuautoshimasu"
+   ]
+  },
+  {
+   "n": 136,
+   "need": "Do you accept credit cards?",
+   "found": [
+    "kaado"
+   ]
+  },
+  {
+   "n": 137,
+   "need": "Can you change money for me?",
+   "found": [
+    "ryougae"
+   ]
+  },
+  {
+   "n": 138,
+   "need": "Where can I get money changed?",
+   "found": [
+    "ryougae"
+   ]
+  },
+  {
+   "n": 143,
+   "need": "Come on in!",
+   "found": [
+    "saizu",
+    "tsuki"
+   ]
+  },
+  {
+   "n": 144,
+   "need": "Thank you very much!",
+   "found": [
+    "arigatou"
+   ]
+  },
+  {
+   "n": 146,
+   "need": "A table for one person/two people, please.",
+   "found": [
+    "futari"
+   ]
+  },
+  {
+   "n": 147,
+   "need": "Please bring a menu.",
+   "found": [
+    "menyuu"
+   ]
+  },
+  {
+   "n": 149,
+   "need": "Is there a house specialty?",
+   "found": [
+    "osusume"
+   ]
+  },
+  {
+   "n": 151,
+   "need": "Please choose for me.",
+   "found": [
+    "yukkuri"
+   ]
+  },
+  {
+   "n": 152,
+   "need": "I'm a vegetarian.",
+   "found": [
+    "bejitarian"
+   ]
+  },
+  {
+   "n": 153,
+   "need": "I don't eat pork.",
+   "found": [
+    "taberaremasen"
+   ]
+  },
+  {
+   "n": 154,
+   "need": "I don't eat beef.",
+   "found": [
+    "taberaremasen"
+   ]
+  },
+  {
+   "n": 155,
+   "need": "I don't eat raw fish.",
+   "found": [
+    "taberaremasen"
+   ]
+  },
+  {
+   "n": 157,
+   "need": "Please bring _____.",
+   "found": [
+    "onegaishimasu"
+   ]
+  },
+  {
+   "n": 159,
+   "need": "May I have a glass/cup of _____?",
+   "found": [
+    "biiru"
+   ]
+  },
+  {
+   "n": 161,
+   "need": "Do you have _____?",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 162,
+   "need": "Excuse me, waiter?",
+   "found": [
+    "sumimasen"
+   ]
+  },
+  {
+   "n": 163,
+   "need": "It was delicious.",
+   "found": [
+    "oishikatta"
+   ]
+  },
+  {
+   "n": 165,
+   "need": "The check, please.",
+   "found": [
+    "okaikei"
+   ]
+  },
+  {
+   "n": 166,
+   "need": "May I speak to ... .",
+   "found": [
+    "wakarimasen",
+    "yukkuri",
+    "eigo",
+    "eigohito"
+   ]
+  },
+  {
+   "n": 168,
+   "need": "Who is calling?",
+   "found": [
+    "sumimasen",
+    "takushiiyonde",
+    "okoshite",
+    "kyuukyuusha",
+    "keisatsu",
+    "isha",
+    "denwa"
+   ]
+  },
+  {
+   "n": 174,
+   "need": "What is your phone number?",
+   "found": [
+    "kyuukyuusha"
+   ]
+  },
+  {
+   "n": 175,
+   "need": "Do you serve alcohol?",
+   "found": [
+    "osake"
+   ]
+  },
+  {
+   "n": 177,
+   "need": "A beer/two beers, please.",
+   "found": [
+    "biiru"
+   ]
+  },
+  {
+   "n": 178,
+   "need": "A glass of red/white wine, please.",
+   "found": [
+    "biiru"
+   ]
+  },
+  {
+   "n": 179,
+   "need": "A mug (of beer), please.",
+   "found": [
+    "biiru"
+   ]
+  },
+  {
+   "n": 182,
+   "need": "Do you have any bar snacks?",
+   "found": [
+    "osake"
+   ]
+  },
+  {
+   "n": 183,
+   "need": "One more, please.",
+   "found": [
+    "mouhitotsu"
+   ]
+  },
+  {
+   "n": 184,
+   "need": "Another round, please.",
+   "found": [
+    "mouhitotsu"
+   ]
+  },
+  {
+   "n": 186,
+   "need": "Do you have this in my size?",
+   "found": [
+    "saizu"
+   ]
+  },
+  {
+   "n": 187,
+   "need": "How much is this?",
+   "found": [
+    "ikura"
+   ]
+  },
+  {
+   "n": 188,
+   "need": "That's too expensive.",
+   "found": [
+    "takai"
+   ]
+  },
+  {
+   "n": 189,
+   "need": "Would you take _____?",
+   "found": [
+    "korewo",
+    "takushii",
+    "kaado",
+    "isha"
+   ]
+  },
+  {
+   "n": 190,
+   "need": "I can't afford it.",
+   "found": [
+    "takai"
+   ]
+  },
+  {
+   "n": 191,
+   "need": "I don't want it.",
+   "found": [
+    "kekkou"
+   ]
+  },
+  {
+   "n": 193,
+   "need": "I'm not interested.",
+   "found": [
+    "kekkou"
+   ]
+  },
+  {
+   "n": 194,
+   "need": "OK, I'll take it.",
+   "found": [
+    "korewo",
+    "takushii",
+    "kaado",
+    "isha"
+   ]
+  },
+  {
+   "n": 195,
+   "need": "Can I have a bag?",
+   "found": [
+    "fukuro"
+   ]
+  },
+  {
+   "n": 196,
+   "need": "Do you ship (overseas)?",
+   "found": [
+    "okuru"
+   ]
+  },
+  {
+   "n": 198,
+   "need": "I need toothpaste.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 199,
+   "need": "I need a toothbrush.",
+   "found": [
+    "kasa",
+    "taoru"
+   ]
+  },
+  {
+   "n": 201,
+   "need": "I need soap.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 202,
+   "need": "I need shampoo.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 203,
+   "need": "I need pain reliever.",
+   "found": [
+    "kusuri"
+   ]
+  },
+  {
+   "n": 204,
+   "need": "I need cold medicine.",
+   "found": [
+    "kusuri"
+   ]
+  },
+  {
+   "n": 205,
+   "need": "I need stomach medicine.",
+   "found": [
+    "kusuri"
+   ]
+  },
+  {
+   "n": 206,
+   "need": "I need a razor.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 207,
+   "need": "I need an umbrella.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 208,
+   "need": "I need sunblock lotion.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 209,
+   "need": "I need a postcard.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 210,
+   "need": "I need postage stamps.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 211,
+   "need": "I need batteries.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 213,
+   "need": "I need a pen.",
+   "found": [
+    "kasa"
+   ]
+  },
+  {
+   "n": 224,
+   "need": "Do you have children?",
+   "found": [
+    "osake"
+   ]
+  },
+  {
+   "n": 233,
+   "need": "I want to meet with the ____ embassy.",
+   "found": [
+    "taishikan"
+   ]
+  },
+  {
+   "n": 234,
+   "need": "I want to meet with a lawyer.",
+   "found": [
+    "taishikan"
+   ]
+  },
+  {
+   "n": 240,
+   "need": "I will receive.",
+   "found": [
+    "gochisousama"
+   ]
+  },
+  {
+   "n": 243,
+   "need": "It is alright.",
+   "found": [
+    "daijoubu"
+   ]
+  }
+ ]
+}
