@@ -249,7 +249,7 @@ node ../agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-si
 - Polite standard Japanese only.
 - Listen is the device's own voice, not a recording. The sound differs by device, and a device
   with no Japanese voice cannot play. The reading check covers the sounds that Windows voices
-  say. It does not cover pitch accent, or the voices of other systems, and in seven phrases
+  say. It does not cover pitch accent, or the voices of other systems, and in fifteen phrases
   the engine reports a few sounds (such as ji and sha) with one placeholder, so the check
   cannot tell those apart.
 - The page cannot hear the visitor, so it does not judge pronunciation.
