@@ -73,7 +73,7 @@ a `say` text, without being measured again.
 - It asks Windows' speech engine directly. A browser hands the same text to that engine with
   its own speed and pitch settings, and the check does not go through a browser.
 - The engine reports a few sounds, such as ji, sha, che, cho and fa, with one placeholder, `?`.
-  Seven phrases have them. There the check still compares every other sound, but it cannot
+  Fifteen phrases have them. There the check still compares every other sound, but it cannot
   tell those sounds from each other.
 - The reference comes from the romaji. The check finds a voice that disagrees with the catalog,
   not a mistake in the catalog.
