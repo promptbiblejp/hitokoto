@@ -229,8 +229,10 @@ export class Study {
    * what travelers ask for (see tools/search-check): a visitor types a whole sentence, an
    * assistant sends one or two words, and both must reach the same phrase.
    *
-   * Japanese or romaji in the query finds the phrase that contains it. Otherwise the words
-   * that carry no meaning in a request (the, is, please, where...) are dropped, and a phrase
+   * Japanese in the query finds the phrase that contains it. Romaji finds the phrase when it
+   * is whole romaji words of it, or the start of one from four letters on: "taberaremasen"
+   * contains the letters b-e-r, and a search for "beer" must not find it. The words
+   * that carry no meaning in a request (the, is, please, where...) are then dropped, and a phrase
    * matches when at least half of the remaining words are in its meaning or in another way
    * of asking for it, or when all of them are in its meaning, its other wordings and its note.
    * A situation moves that situation's phrases up. It does not hide the others: the toilet is
@@ -238,21 +240,24 @@ export class Study {
    */
   static rank(query, situation) {
     const needle = Study.loose(query);
-    const written = PHRASES.filter((phrase) => phrase.jp.includes(query) || phrase.kana.includes(query)
-      || (needle.length >= 3 && Study.loose(phrase.romaji).includes(needle)));
+    const japanese = PHRASES.filter((phrase) => phrase.jp.includes(query) || phrase.kana.includes(query));
+    const spelled = PHRASES.filter((phrase) => !japanese.includes(phrase) && needle.length >= 3 && Study.spells(phrase, needle));
+    const written = [...japanese, ...spelled];
     const all = Study.words(query);
     const words = Study.words(query, true);
     const whole = all.join(" ");
     const scored = [];
     for (const phrase of PHRASES) {
-      if (written.includes(phrase)) {
+      if (japanese.includes(phrase)) {
         continue;
       }
       const index = Study.searchIndex(phrase);
       let score = 0;
+      let own = false;
       if (words.length === 0) {
         // Only filler words, such as "thank you" has none left: the whole query must be one of the wordings.
         score = index.wordings.includes(whole) ? 3 : 0;
+        own = score > 0;
       } else {
         const strong = words.filter((word) => index.strong.some((own) => Study.sameWord(word, own))).length;
         const weak = words.filter((word) => !index.strong.some((own) => Study.sameWord(word, own)) && index.weak.some((own) => Study.sameWord(word, own))).length;
@@ -260,10 +265,11 @@ export class Study {
         // One shared word out of two ("call a doctor" and "call the police") is not a match.
         if (strong > 0 && strong >= Math.ceil(words.length * 0.6) || strong + weak === words.length) {
           score = (strong * 3 + weak) / words.length + (index.wordings.includes(whole) ? 2 : 0);
+          own = strong > 0;
         }
       }
       if (score > 0) {
-        scored.push({ phrase, score: score + (situation && phrase.situation === situation ? 0.5 : 0) });
+        scored.push({ phrase, own, score: score + (situation && phrase.situation === situation ? 0.5 : 0) });
       }
     }
     scored.sort((one, other) => other.score - one.score);
@@ -272,7 +278,39 @@ export class Study {
     // to one that is asked for word for word ("how much" is not "thank you very much").
     const exact = scored.filter((entry) => Study.searchIndex(entry.phrase).wordings.includes(whole));
     const kept = exact.length ? exact : scored.filter((entry) => entry.score >= best * 0.6);
-    return [...written, ...kept.map((entry) => entry.phrase)];
+    const meant = kept.map((entry) => entry.phrase);
+    // Romaji that is in a phrase comes before a phrase that only mentions the word in its
+    // note. An English word that is a phrase's own meaning comes before romaji it happens to spell.
+    const english = kept.some((entry) => entry.own);
+    const rest = spelled.filter((phrase) => !meant.includes(phrase));
+    const entire = spelled.filter((phrase) => Study.loose(phrase.romaji) === needle);
+    const first = english ? [...entire, ...meant.filter((phrase) => !entire.includes(phrase)), ...rest.filter((phrase) => !entire.includes(phrase))]
+      : [...spelled, ...meant.filter((phrase) => !spelled.includes(phrase))];
+    return [...japanese, ...first];
+  }
+
+  /**
+   * True when `needle` (romaji in its search form) is whole words of the phrase's romaji,
+   * or begins at a word and is at least four letters long.
+   */
+  static spells(phrase, needle) {
+    const words = phrase.romaji.split(/\s+/).map((word) => Study.loose(word)).filter(Boolean);
+    for (let first = 0; first < words.length; first += 1) {
+      if (!words.slice(first).join("").startsWith(needle)) {
+        continue;
+      }
+      if (needle.length >= 4) {
+        return true;
+      }
+      let length = 0;
+      for (let last = first; last < words.length && length < needle.length; last += 1) {
+        length += words[last].length;
+      }
+      if (length === needle.length) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static STOP_WORDS = new Set(("a an the i im id ill ive me my we our you your it its this that these those is are am be was were "
@@ -503,10 +541,13 @@ export class Study {
     }
     const romaji = Study.romaji(answer);
     const expected = Study.romaji(phrase.romaji);
-    if (romaji === expected) {
+    // A macron on an o stands for "ou" or for "oo": tōi is tooi, arigatō is arigatou.
+    if (romaji === expected || Study.romaji(answer, "oo") === expected) {
       return "correct";
     }
-    if (romaji && Study.short(romaji) === Study.short(expected)) {
+    // Long vowels are shortened word by word, so the end of one word and the start of the
+    // next ("motto ookii") are not taken for one long vowel. Without spaces, as a whole.
+    if (romaji && (Study.loose(answer) === Study.loose(phrase.romaji) || Study.short(romaji) === Study.short(expected))) {
       return "close";
     }
     return "wrong";
@@ -519,15 +560,17 @@ export class Study {
       .replace(/[\s　。、．，.!?！？・]/g, "");
   }
 
-  /** Romaji form for comparing: Hepburn, lower case, letters only. */
-  static romaji(text) {
+  /** Romaji form for comparing: Hepburn, lower case, letters only. `longO` is what ō stands for. */
+  static romaji(text, longO = "ou") {
     return text.normalize("NFKC").toLowerCase()
-      .replace(/ā/g, "aa").replace(/ī/g, "ii").replace(/ū/g, "uu").replace(/ē/g, "ee").replace(/ō/g, "ou")
+      .replace(/ā/g, "aa").replace(/ī/g, "ii").replace(/ū/g, "uu").replace(/ē/g, "ee").replace(/ō/g, longO)
       .replace(/\bwo\b/g, "o")
       .replace(/[^a-z]/g, "")
       .replace(/sy/g, "sh").replace(/ty/g, "ch").replace(/zy/g, "j").replace(/jy/g, "j")
       .replace(/si/g, "shi").replace(/ti/g, "chi").replace(/tu/g, "tsu").replace(/zi/g, "ji")
-      .replace(/(^|[^sc])hu/g, "$1fu");
+      .replace(/(^|[^sc])hu/g, "$1fu")
+      // Older Hepburn writes the n before b and p as m: kampai, kombanwa.
+      .replace(/m(?=[bp])/g, "n");
   }
 
   /** Romaji with long vowels shortened, to tell "close" from "wrong". */
@@ -535,9 +578,9 @@ export class Study {
     return romaji.replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u").replace(/aa/g, "a").replace(/ii/g, "i").replace(/ee/g, "e");
   }
 
-  /** Search form of romaji: the comparing form with long vowels shortened. */
+  /** Search form of romaji: the comparing form with long vowels shortened, word by word. */
   static loose(text) {
-    return Study.short(Study.romaji(text));
+    return text.normalize("NFKC").split(/[\s　]+/).map((word) => Study.short(Study.romaji(word))).join("");
   }
 
   /**
