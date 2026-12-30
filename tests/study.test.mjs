@@ -191,6 +191,47 @@ class StudyRulesTest {
     assert.equal("ask" in card, false);
     assert.equal(JSON.stringify(study.getState()).includes("the check please"), false);
   }
+
+  /** Every phrase, with one long vowel left out of each word or written with a macron, must pass. */
+  static testLongVowelsInEveryPhrase() {
+    for (const phrase of PHRASES) {
+      const dropped = phrase.romaji.split(" ")
+        .map((word) => word.replace(/ou|oo/g, "o").replace(/uu/g, "u").replace(/aa/g, "a").replace(/ii/g, "i").replace(/ee/g, "e")).join(" ");
+      assert.notEqual(Study.grade(phrase, dropped), "wrong", `${phrase.id}: "${dropped}" only misses long vowels.`);
+      const macrons = phrase.romaji.replace(/ou|oo/g, "ō").replace(/uu/g, "ū").replace(/aa/g, "ā").replace(/ee/g, "ē");
+      assert.equal(Study.grade(phrase, macrons), "correct", `${phrase.id}: "${macrons}" is the same answer with macrons.`);
+    }
+    // The end of one word and the start of the next are not one long vowel.
+    const bigger = PHRASES.find((phrase) => phrase.id === "ookii");
+    assert.equal(Study.grade(bigger, "motto okii no wa arimasu ka"), "close");
+    assert.equal(Study.grade(bigger, "motto ōkii no wa arimasu ka"), "correct");
+    assert.equal(Study.grade(bigger, "mottoookiinowaarimasuka"), "correct");
+    assert.equal(Study.grade(bigger, "moto ookii no wa arimasu ka"), "wrong", "a dropped double consonant is another word");
+  }
+
+  /** Older Hepburn writes the n before b and p as m. */
+  static testOlderHepburn() {
+    for (const [id, answer] of [["kanpai", "kampai"], ["konbanwa", "kombanwa"], ["konbini", "kombini wa doko desu ka"], ["nanbansen", "nambansen desu ka"]]) {
+      assert.equal(Study.grade(PHRASES.find((phrase) => phrase.id === id), answer), "correct", answer);
+    }
+  }
+
+  /** Letters inside a romaji word are not a match: "taberaremasen" must not answer "beer". */
+  static testSearchDoesNotMatchInsideRomajiWords() {
+    const ids = (query) => Study.rank(query).map((phrase) => phrase.id);
+    assert.deepEqual(ids("beer"), ["biiru"]);
+    assert.equal(ids("send").includes("nanbansen"), false);
+    for (const query of ["one", "and", "are", "may", "now", "done", "aid"]) {
+      assert.deepEqual(ids(query), [], `"${query}" is not in any phrase.`);
+    }
+    // Romaji still finds its phrases: whole words, or the start of a word from four letters on.
+    assert.equal(ids("sumimasen")[0], "sumimasen");
+    assert.ok(ids("doko").includes("ekidoko"));
+    assert.ok(ids("toire").includes("ekidoko"));
+    assert.ok(ids("arig").includes("arigatou"));
+    assert.ok(ids("kampai").includes("kanpai"));
+    assert.equal(ids("arigato")[0], "arigatou", "a long vowel left out still finds it");
+  }
 }
 
 test("every phrase has a unique id, a known situation and all its fields", StudyRulesTest.testCatalogShape);
@@ -201,6 +242,9 @@ test("the catalog check passes catalog Japanese and flags anything else", StudyR
 test("search explains an empty result and refuses an unknown situation", StudyRulesTest.testSearch);
 test("the search finds what travelers ask for, measured on a public phrasebook", StudyRulesTest.testSearchAgainstTravelerNeeds);
 test("other wordings are for the search only and never reach a card", StudyRulesTest.testOtherWordingsStayInside);
+test("every phrase passes with a long vowel left out or written with a macron", StudyRulesTest.testLongVowelsInEveryPhrase);
+test("older Hepburn spellings with m before b and p are accepted", StudyRulesTest.testOlderHepburn);
+test("the search does not match letters inside a romaji word", StudyRulesTest.testSearchDoesNotMatchInsideRomajiWords);
 test("deck and quiz refuse bad ids, repeats and a second grading", StudyRulesTest.testDeckAndQuiz);
 test("erasing needs the current version", StudyRulesTest.testEraseNeedsCurrentVersion);
 test("a second tab takes in the first tab's save instead of writing over it", StudyRulesTest.testOtherTabIsNotOverwritten);
